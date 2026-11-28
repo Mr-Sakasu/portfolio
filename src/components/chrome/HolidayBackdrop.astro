@@ -208,7 +208,7 @@ const bulbs = [
   @media (max-width: 767px) {
     .holiday-backdrop {
       --edge-offset: clamp(3px, 1.4vw, 10px);
-      --ground: 43svh;
+      --ground: clamp(1rem, calc(100% - 29rem), 43svh);
       --tree-height: clamp(76px, 24vw, 118px);
       --santa-height: clamp(57px, 17.5vw, 83px);
       --snowman-height: clamp(37px, 11vw, 56px);
