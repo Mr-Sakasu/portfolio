@@ -1,0 +1,61 @@
+html[data-palette='winter'] {
+  --site-bg: #202b46;
+  --site-bg-glow:
+    radial-gradient(1000px 690px at -7% -7%, rgba(204, 72, 105, 0.38), transparent 73%),
+    radial-gradient(930px 610px at 104% 2%, rgba(66, 157, 137, 0.29), transparent 70%),
+    radial-gradient(840px 610px at 85% 102%, rgba(225, 152, 93, 0.22), transparent 72%);
+  --site-text: #fff8ef;
+  --site-muted: #bbc9df;
+  --site-subtle: #dbe4f4;
+  --site-accent: #ffdb91;
+  --site-accent-rgb: 255, 219, 145;
+  --site-accent-deep: #913d54;
+  --site-border: rgba(198, 176, 186, 0.36);
+  --site-surface: rgba(40, 48, 76, 0.72);
+  --site-surface-strong: rgba(34, 42, 67, 0.96);
+  --site-surface-soft: rgba(28, 37, 62, 0.76);
+  --site-header-bg: rgba(32, 39, 64, 0.86);
+  --site-card-bg: rgba(40, 48, 74, 0.86);
+  --site-card-border: rgba(234, 213, 186, 0.23);
+  --site-card-border-hover: rgba(255, 219, 145, 0.52);
+  --site-card-shadow: 0 12px 32px -20px rgba(16, 14, 34, 0.78);
+  --site-card-shadow-hover: 0 20px 44px -22px rgba(236, 161, 111, 0.25);
+  --site-chip-bg: rgba(255, 219, 145, 0.08);
+  --site-caret: #ffdb91;
+  --timeline-beam-core: #ffe2a5;
+  --timeline-beam-soft: rgba(255, 191, 128, 0.56);
+  --timeline-beam-glow: rgba(235, 131, 109, 0.35);
+}
+
+html[data-palette='winter'][data-theme='light'] {
+  background-color: #fff8f0;
+  --site-bg: #fff8f0;
+  --site-bg-glow:
+    radial-gradient(900px 620px at -6% -10%, rgba(231, 129, 146, 0.24), transparent 74%),
+    radial-gradient(840px 620px at 102% 2%, rgba(142, 195, 171, 0.26), transparent 71%),
+    radial-gradient(690px 530px at 83% 104%, rgba(245, 188, 114, 0.23), transparent 72%);
+  --site-text: #302836;
+  --site-muted: #625568;
+  --site-subtle: #53465e;
+  --site-accent: #96354e;
+  --site-accent-rgb: 150, 53, 78;
+  --site-accent-deep: #7d2c43;
+  --site-border: rgba(141, 100, 117, 0.32);
+  --site-surface: rgba(255, 251, 247, 0.76);
+  --site-surface-strong: rgba(255, 253, 249, 0.97);
+  --site-surface-soft: rgba(248, 232, 224, 0.8);
+  --site-header-bg: rgba(255, 250, 244, 0.89);
+  --site-card-bg: rgba(255, 253, 249, 0.89);
+  --site-card-border: rgba(137, 79, 99, 0.2);
+  --site-card-border-hover: rgba(150, 53, 78, 0.43);
+  --site-card-shadow: 0 12px 32px -24px rgba(98, 58, 73, 0.27);
+  --site-card-shadow-hover: 0 20px 44px -24px rgba(150, 53, 78, 0.25);
+  --site-chip-bg: rgba(150, 53, 78, 0.065);
+  --site-caret: #96354e;
+  --timeline-beam-core: #af4861;
+  --timeline-beam-soft: rgba(175, 72, 97, 0.48);
+  --timeline-beam-glow: rgba(195, 114, 97, 0.25);
+}
+
+html[data-palette='winter'] input[type='range'] { accent-color: var(--site-accent); }
+html[data-palette='winter'] .section-rule { background: linear-gradient(to right, var(--site-accent-deep), var(--site-accent)); }

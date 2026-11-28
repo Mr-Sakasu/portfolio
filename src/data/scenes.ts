@@ -24,7 +24,7 @@ export interface SceneLandmark {
         | 'junk' | 'ferry' | 'promenade' | 'billboard'
         | 'sail' | 'jinwan' | 'jiefang' | 'clock'
         | 'peak' | 'ifc' | 'center' | 'convention'
-        | 'erxiaomen' | 'avenue' | 'cypress';
+        | 'erxiaomen' | 'avenue' | 'cypress' | 'fir' | 'christmasTree' | 'snowman';
     /** Centre position, 0 (left) to 1 (right). */
     x: number;
     /** Ground row, 0 (top) to 1 (bottom). */
@@ -36,6 +36,8 @@ export interface SceneLandmark {
     body: string;
     light: string;
     accent?: string;
+    /** Fraction of Mount Fuji's height covered in snow. */
+    snowCover?: number;
     /** Colour bands along a canopy roof, or the light show's palette. */
     colors?: string[];
     /** Drawn after the water, so it floats instead of being submerged. */
@@ -59,7 +61,7 @@ export interface ScenePixels {
     /** Named buildings drawn on top of the generic skyline. */
     landmarks?: SceneLandmark[];
     water?: { y: number; colors: string[]; shimmer: string; reflect: number };
-    weather?: 'fireflies' | 'petals' | 'leaves';
+    weather?: 'fireflies' | 'petals' | 'leaves' | 'snow';
     /** Deterministic terrain seed. */
     seed: number;
 }
@@ -336,6 +338,32 @@ export const scenePixels: Record<string, ScenePixels> = {
         water: { y: 0.72, colors: ['#0f1c44', '#0b1636', '#070e26'], shimmer: '#ffcf6b', reflect: 0.75 },
         seed: 47,
     },
+};
+
+export const winterFuji: ScenePixels = {
+    sky: ['#293d65', '#48668d', '#7494b5', '#a4bed5', '#d7e4ec'],
+    haze: { color: '#d7e4ec', y: 0.64, strength: 0.56 },
+    celestial: { kind: 'moon', x: 0.74, y: 0.24, r: 9, color: '#f3f1f7', glow: '#c6d9f4' },
+    clouds: { count: 4, color: '#b5cbe1', shade: '#819abb', y: 0.32, spread: 0.19 },
+    layers: [
+        { kind: 'hills', y: 0.69, amp: 0.07, color: '#a3b7cc', haze: 0.4 },
+        { kind: 'trees', y: 0.76, amp: 0.07, color: '#667f9a', accent: '#abbfd2', haze: 0.14 },
+        { kind: 'hills', y: 0.86, amp: 0.07, color: '#adc2d8' },
+        { kind: 'hills', y: 1.06, amp: 0.15, color: '#c7d7e7' },
+    ],
+    landmarks: [
+        {
+            kind: 'fuji', x: 0.5, base: 0.72, h: 0.49, w: 2,
+            body: '#557299', light: '#f8f9ff', accent: '#dbe9fa', snowCover: 0.73, behind: true,
+        },
+        { kind: 'fir', x: 0.01, base: 1.04, h: 0.67, body: '#253e57', light: '#c0d4e9' },
+        { kind: 'fir', x: 0.10, base: 0.96, h: 0.47, body: '#364f69', light: '#b4cbe2' },
+        { kind: 'fir', x: 0.97, base: 0.89, h: 0.35, body: '#49647e', light: '#bed4e7' },
+        { kind: 'christmasTree', x: 0.83, base: 0.95, h: 0.54, body: '#1e4b40', light: '#bedaca' },
+        { kind: 'snowman', x: 0.22, base: 0.95, h: 0.29, body: '#d9e8f3', light: '#f7fbff', accent: '#c83c52' },
+    ],
+    weather: 'snow',
+    seed: 31,
 };
 
 /** Display order; nothing is labelled on the page itself. */

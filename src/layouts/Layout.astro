@@ -7,6 +7,7 @@ import SiteFooter from '../components/chrome/SiteFooter.astro';
 import SiteHeader from '../components/chrome/SiteHeader.astro';
 import '../styles/tokens.css';
 import '../styles/palettes/summer.css';
+import '../styles/palettes/winter.css';
 import '../styles/seasonal-ui.css';
 import { siteAppearance, paletteDetails, introStorageKey } from '../config/appearance';
 
@@ -359,7 +360,7 @@ const ogImage = `${siteOrigin}/og.png`;
     }
 
     html[data-preview-frame] #site-intro,
-    html[data-preview-frame] #network-canvas,
+    html[data-preview-frame] #site-background,
     html[data-preview-frame] .site-header,
     html[data-preview-frame] .site-footer {
         display: none;

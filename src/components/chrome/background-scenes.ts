@@ -1,10 +1,10 @@
 import { startAutumnScene } from './autumn-scene';
+import { startSnowScene } from './snow-scene';
+import type { SceneOptions } from './canvas-scene';
 import { createFireworksScene } from './fireworks-scene.js';
 import type { SiteAppearance } from '../../config/appearance';
 
-type Options = { intro?: boolean; onFinish?: () => void };
-
-function startFireworks(canvas: HTMLCanvasElement, options: Options = {}) {
+function startFireworks(canvas: HTMLCanvasElement, options: SceneOptions = {}) {
   const ctx = canvas.getContext('2d');
   if (!ctx) { options.onFinish?.(); return () => {}; }
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -51,8 +51,8 @@ function startFireworks(canvas: HTMLCanvasElement, options: Options = {}) {
 }
 
 // The background registry knows nothing about the home page's layout or palette.
-const scenes = { autumn: startAutumnScene, fireworks: startFireworks };
-export function startBackground(canvas: HTMLCanvasElement, name: SiteAppearance['background'], options: Options = {}) {
+const scenes = { snow: startSnowScene, autumn: startAutumnScene, fireworks: startFireworks };
+export function startBackground(canvas: HTMLCanvasElement, name: SiteAppearance['background'], options: SceneOptions = {}) {
   canvas.dataset.background = name;
   if (name === 'none') { options.onFinish?.(); return () => {}; }
   return scenes[name](canvas, options);

@@ -13,16 +13,16 @@
 ```ts
 export const siteAppearance: SiteAppearance = {
   homeLayout: 'journal', // 'journal': 余白と区切り線 / 'bento': カードのグリッド
-  palette: 'autumn',     // 'autumn': 茶・琥珀・生成り / 'summer': 青・水色
-  background: 'autumn',  // 'autumn': 紅葉・銀杏 / 'fireworks': 花火 / 'none': 静止背景
+  palette: 'winter',     // 'winter': 藍・淡い青 / 'autumn': 茶・琥珀 / 'summer': 青・水色
+  background: 'snow',    // 'snow': 雪 / 'autumn': 紅葉・銀杏 / 'fireworks': 花火 / 'none': 静止背景
   intro: true,          // 初回演出。background が none の場合は実行しない
 };
 ```
 
-たとえば `homeLayout: 'bento'` だけを変えると、秋の配色・紅葉の背景を保ったままカード表示になります。`background: 'fireworks'` だけを変えると、縦並びのレイアウト・秋の配色のまま花火になります。夏の組み合わせは `bento / summer / fireworks` です。
+冬版は `journal / winter / snow` です。冬の配色では富士山のプレビューも雪景色になります。秋版は `journal / autumn / autumn`、夏版は `bento / summer / fireworks` です。
 
 - レイアウト: `src/features/home/HomeJournal.astro` / `HomeBento.astro`。制作物・曲・スキル・活動履歴は共通のデータを参照します。
-- 配色: `src/styles/tokens.css`（秋の基本色）、`src/styles/palettes/summer.css`（夏）、`src/styles/seasonal-ui.css`（秋の操作部品）。写真・ロゴ・天体やグラフのデータ色は保持します。
+- 配色: `src/styles/tokens.css`（秋の基本色）、`src/styles/palettes/`（冬・夏）、`src/styles/seasonal-ui.css`（秋の操作部品）。写真・ロゴ・天体やグラフのデータ色は保持します。
 - 背景: `src/components/chrome/background-scenes.ts` の登録表から選択。レイアウトへの依存はありません。
 - 端末の「視差効果を減らす」設定では背景を静止表示し、初回演出を省略します。
 - `summer-fireworks` ブランチには元の夏版（`ea4d819`）を保存しています。`autumn` ブランチで秋版を開発しています。

@@ -1,16 +1,30 @@
-<canvas id="network-canvas" aria-hidden="true"></canvas>
+---
+import HolidayBackdrop from './HolidayBackdrop.astro';
+import { siteAppearance } from '../../config/appearance';
+---
+
+<div id="site-background" aria-hidden="true">
+  {siteAppearance.background === 'snow' && <HolidayBackdrop />}
+  <canvas id="network-canvas"></canvas>
+</div>
 
 <style>
-  #network-canvas {
+  #site-background {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
     z-index: 0;
     background-color: var(--site-bg, #181410);
     background-image: var(--site-bg-glow, none);
     pointer-events: none;
     transition: background-color 180ms ease;
+  }
+
+  #network-canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 </style>
 

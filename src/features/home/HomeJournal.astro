@@ -5,6 +5,7 @@ import HeroName from './HeroName.astro';
 import Timeline from '../../components/shared/Timeline.astro';
 import JournalSkills from './JournalSkills.astro';
 import SkillLevelGuide from '../../components/shared/SkillLevelGuide.astro';
+import { siteAppearance } from '../../config/appearance';
 import { projectData, projectSlugs } from '../../data/projects';
 import { selectHomeTracks, selectPlaylists, trackArtist } from '../playlist/select';
 import profileImage from '../../assets/sakasu.jpg';
@@ -126,7 +127,7 @@ const experiments = [
     </div>
     <Timeline lang={lang} variant="journal" />
   </section>
-  <div class="journal-ending" aria-hidden="true"><span>❧</span></div>
+  <div class="journal-ending" aria-hidden="true"><span>{siteAppearance.palette === 'winter' ? '❄︎' : '❧'}</span></div>
 </div>
 
 <script>
@@ -148,6 +149,11 @@ const experiments = [
     backdrop-filter: blur(14px);
     pointer-events: none;
     transition: background-color 180ms ease;
+  }
+  @media (min-width: 768px) {
+    :global(html[data-palette='winter']) .journal::before {
+      mask-image: linear-gradient(to right, transparent, black 4rem, black calc(100% - 4rem), transparent);
+    }
   }
   .journal a { transition: color 180ms ease; }
   .journal a:hover { color: var(--site-accent); }

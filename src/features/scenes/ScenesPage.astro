@@ -1,7 +1,8 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getUi, type Locale } from '../../i18n';
-import { scenePixels, sceneOrder, sceneNames } from '../../data/scenes';
+import { scenePixels, sceneOrder, sceneNames, winterFuji } from '../../data/scenes';
+import { siteAppearance } from '../../config/appearance';
 
 interface Props {
   lang: Locale;
@@ -11,6 +12,7 @@ const { lang } = Astro.props;
 const activeLang = lang;
 const t = getUi(lang);
 const names = sceneNames[activeLang] ?? sceneNames.en;
+const activeScenes = siteAppearance.palette === 'winter' ? { ...scenePixels, fuji: winterFuji } : scenePixels;
 ---
 
 <Layout title={`${t['scenes.page.title']} | Sakasu Portfolio`} lang={lang} description={t['scenes.page.subtitle']}>
@@ -126,7 +128,7 @@ const names = sceneNames[activeLang] ?? sceneNames.en;
   }
 </style>
 
-<script define:vars={{ specs: scenePixels }}>
+<script define:vars={{ specs: activeScenes }}>
   (() => {
     const ROWS = 240;
     const BAYER = [
@@ -1274,6 +1276,133 @@ const names = sceneNames[activeLang] ?? sceneNames.en;
               for (let k = 0; k <= cap; k += 1) put(x, potY - ph - k, lr() < 0.45 ? bloomLit : bloom);
             }
           }
+        } else if (lm.kind === 'fir' || lm.kind === 'christmasTree') {
+          const decorated = lm.kind === 'christmasTree';
+          const trunk = Math.max(1, Math.round(h * 0.026));
+          box(cx - trunk, base - Math.round(h * 0.35), trunk * 2 + 1, Math.round(h * 0.35), decorated ? word('#63473a') : edge);
+          // Stagger the boughs, with snow along the exposed upper edges.
+          const snowShadow = word(mix(lm.light, lm.body, 0.25));
+          const ornaments = ['#ffd578', '#f58c96', '#9bdcc6', '#f6b076'];
+          const cord = word('#ad9561');
+          for (let tier = 3; tier >= 0; tier -= 1) {
+            const top = base - Math.round(h * (1 - tier * 0.22));
+            const branchH = Math.round(h * (0.38 - tier * 0.027));
+            const branchW = h * (0.07 + tier * 0.026) * (decorated ? 1.8 : 1);
+            for (let dy = 0; dy < branchH; dy += 1) {
+              const half = Math.round(branchW * (dy / branchH) ** 1.2);
+              for (let dx = -half; dx <= half; dx += 1) {
+                const atEdge = half - Math.abs(dx) < 1 + Math.floor(h * 0.018);
+                const color = atEdge ? (dx <= 0 ? light : snowShadow) : dx <= 0 ? lit : body;
+                put(cx + dx, top + dy, color);
+              }
+            }
+            if (decorated) {
+              const garlandHalfWidth = Math.max(2, Math.round(branchW * 0.55));
+              const garlandY = (dx) => top + Math.round(branchH * (0.74 + (1 - (dx / garlandHalfWidth) ** 2) * 0.11));
+              for (let dx = -garlandHalfWidth; dx <= garlandHalfWidth; dx += 1) put(cx + dx, garlandY(dx), cord);
+              const bulbs = tier + 3;
+              const radius = Math.max(1, Math.round(h * 0.014));
+              for (let i = 0; i < bulbs; i += 1) {
+                const dx = Math.round(garlandHalfWidth * (2 * (i + 0.5) / bulbs - 1));
+                const x = cx + dx;
+                const y = garlandY(dx) + 1;
+                const color = ornaments[(i + tier) % ornaments.length];
+                disc(x, y, radius, word(color));
+                blinkers.push({ x, y, on: '#fff4c8', off: color, period: 4 + lr() * 5, phase: lr() * 8 });
+              }
+            }
+          }
+          if (decorated) {
+            const star = [
+              '....+....',
+              '....#....',
+              '...###...',
+              '++#####++',
+              '.#######.',
+              '..#####..',
+              '..##.##..',
+              '.#+...+#.',
+            ];
+            const size = Math.max(1, Math.round(h * 0.014));
+            const starY = base - h - size * 7;
+            const gold = word('#ffd36f');
+            const shine = word('#fff3b9');
+            for (let y = 0; y < star.length; y += 1) {
+              for (let x = 0; x < star[y].length; x += 1) {
+                const pixel = star[y][x];
+                if (pixel !== '.') box(cx + (x - 4) * size, starY + y * size, size, size, pixel === '+' ? shine : gold);
+              }
+            }
+            const gifts = [
+              { dx: -0.15, y: 0.01, size: 0.115, color: '#aa4057', ribbon: '#f4cd83' },
+              { dx: 0.11, y: 0.01, size: 0.105, color: '#377e83', ribbon: '#f5d994' },
+              { dx: 0.035, y: 0.05, size: 0.087, color: '#c98b4f', ribbon: '#ffe4ae' },
+            ];
+            for (const gift of gifts) {
+              const w = Math.max(5, Math.round(h * gift.size));
+              const x = cx + Math.round(h * gift.dx) - Math.floor(w / 2);
+              const y = base + Math.round(h * gift.y) - w;
+              const ribbon = word(gift.ribbon);
+              const band = Math.max(1, Math.round(w * 0.16));
+              box(x + 1, y + 2, w + 1, w, word(mix(gift.color, '#151c36', 0.33)));
+              box(x, y, w, w, word(gift.color));
+              box(x + Math.floor((w - band) / 2), y - band, band, w + band, ribbon);
+              box(x, y + Math.floor(w / 3), w, band, ribbon);
+            }
+          }
+        } else if (lm.kind === 'snowman') {
+          const lowerR = Math.round(h * 0.19);
+          const lowerY = base - lowerR;
+          const middleY = base - Math.round(h * 0.43);
+          const headY = base - Math.round(h * 0.66);
+          const headR = Math.round(h * 0.135);
+          const snowShade = word(mix(lm.body, '#6383a1', 0.48));
+          const coal = word('#28384c');
+          const twig = word('#5b463d');
+          const scarf = word(lm.accent ?? '#c83c52');
+          const shadow = word('#92abc1');
+          const detail = Math.max(1, Math.round(h * 0.025));
+          box(cx - lowerR, base - detail, lowerR * 2 + 1, detail * 2, shadow);
+
+          for (const direction of [-1, 1]) {
+            const elbowX = cx + direction * Math.round(h * 0.24);
+            const elbowY = middleY - Math.round(h * 0.07);
+            const tipX = cx + direction * Math.round(h * 0.31);
+            const tipY = elbowY - Math.round(h * 0.11);
+            line(cx, middleY + detail, elbowX, elbowY, twig);
+            line(elbowX, elbowY, tipX, tipY, twig);
+            line(tipX, tipY, tipX - direction * detail * 2, tipY - detail * 2, twig);
+          }
+          const balls = [
+            { y: lowerY, radius: lowerR },
+            { y: middleY, radius: Math.round(h * 0.155) },
+            { y: headY, radius: headR },
+          ];
+          for (const { y, radius } of balls) {
+            disc(cx, y, radius, snowShade);
+            disc(cx - 1, y - 1, radius - 1, body);
+            disc(cx - Math.round(radius * 0.23), y - Math.round(radius * 0.22), Math.round(radius * 0.59), light);
+          }
+
+          const scarfY = headY + Math.round(headR * 0.77);
+          const scarfHeight = Math.max(2, Math.round(h * 0.052));
+          box(cx - headR, scarfY, headR * 2 + 1, scarfHeight, scarf);
+          box(cx + Math.round(headR * 0.35), scarfY, detail * 2, Math.round(h * 0.17), scarf);
+          const brimY = headY - headR + detail * 2;
+          const hatWidth = Math.round(headR * 0.66);
+          const hatHeight = Math.round(h * 0.12);
+          box(cx - hatWidth, brimY - hatHeight, hatWidth * 2 + 1, hatHeight, coal);
+          box(cx - hatWidth, brimY - detail, hatWidth * 2 + 1, detail, scarf);
+          box(cx - headR - 1, brimY, headR * 2 + 3, detail, coal);
+          const eyeOffset = Math.max(2, Math.round(headR * 0.36));
+          put(cx - eyeOffset, headY - detail, coal);
+          put(cx + eyeOffset, headY - detail, coal);
+          const carrot = word('#ed883d');
+          line(cx, headY + detail, cx + Math.round(headR * 0.85), headY + detail + 1, carrot);
+          line(cx, headY + detail + 1, cx + Math.round(headR * 0.52), headY + detail + 1, carrot);
+          for (let button = 0; button < 3; button += 1) {
+            disc(cx, middleY + button * detail * 3, Math.max(1, detail - 1), coal);
+          }
         } else if (lm.kind === 'cypress') {
           // A cypress: dark, narrow and standing well over the gate, the way
           // they do along the walk up to it.
@@ -1449,7 +1578,7 @@ const names = sceneNames[activeLang] ?? sceneNames.en;
           const rim = word(mix(lm.light, lm.body, 0.3));
           const rock = word(mix(lm.body, '#000000', 0.1));
           const far = word(horizon);
-          const snowRow = base - Math.round(h * 0.5);
+          const snowRow = base - Math.round(h * (1 - (lm.snowCover ?? 0.5)));
           const crater = Math.max(1, Math.round(h * 0.08));
           const fadeFrom = base - Math.round(h * 0.45);
           for (let dx = -halfW; dx <= halfW; dx += 1) {
@@ -2393,7 +2522,9 @@ const names = sceneNames[activeLang] ?? sceneNames.en;
       if (!ctx) return () => {};
       ctx.imageSmoothingEnabled = false;
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const snowing = spec.weather === 'snow';
+      const falling = snowing || spec.weather === 'petals' || spec.weather === 'leaves';
       let width = 0;
       let rows = ROWS;
       let image = null;
@@ -2459,10 +2590,10 @@ const names = sceneNames[activeLang] ?? sceneNames.en;
         particles = [];
         if (spec.weather) {
           const pr = rng(spec.seed * 3 + 1);
-          const falling = spec.weather === 'petals' || spec.weather === 'leaves';
           // Counted off the area rather than fixed, so a wide frame is not left
           // half empty and a phone is not buried.
-          const count = falling ? Math.round((width * rows) / (spec.weather === 'leaves' ? 600 : 250)) : 26;
+          const areaPerParticle = snowing ? 660 : spec.weather === 'leaves' ? 600 : 250;
+          const count = falling ? Math.round((width * rows) / areaPerParticle) : 26;
           for (let i = 0; i < count; i += 1) {
             // How near the petal is falling. The close ones drop faster, keep
             // their colour and turn broadside wider; the far ones sink slowly
@@ -2491,7 +2622,7 @@ const names = sceneNames[activeLang] ?? sceneNames.en;
         for (const c of clouds) {
           // Wrap a sprite's width past each edge, so one leaves as it enters.
           const span = width + c.w;
-          const x = c.x + (reduced ? 0 : clock * c.speed) + c.w;
+          const x = c.x + (motion.matches ? 0 : clock * c.speed) + c.w;
           ctx.drawImage(c.cv, Math.round((((x % span) + span) % span) - c.w), c.y);
         }
         if (front) ctx.drawImage(front, 0, 0);
@@ -2659,6 +2790,7 @@ const names = sceneNames[activeLang] ?? sceneNames.en;
         if (!visible || !image) return;
         if (time - lastDraw < 140) return; // ~7fps keeps a slow pixel cadence
         lastDraw = time;
+        const reduced = motion.matches;
         const t = (time / 1000) * 0.35; // everything drifts at roughly a third speed
         const clock = time / 1000;
         paint(clock);
@@ -2712,19 +2844,25 @@ const names = sceneNames[activeLang] ?? sceneNames.en;
           }
         }
 
-        if (spec.weather === 'petals' || spec.weather === 'leaves') {
+        if (falling) {
           // Blossom coming off the bank: each petal sinks at its own pace and
           // tips from side to side as it turns over, then starts again above
           // the frame a little further along.
           for (const p of particles) {
             if (!reduced) {
-              p.y += p.fall * 0.55;
-              p.x += Math.sin(t * p.sway + p.phase) * 0.9 + 0.3;
+              p.y += p.fall * (snowing ? 0.72 : 0.55);
+              p.x += Math.sin(t * p.sway + p.phase) * (snowing ? 0.35 : 0.9) + 0.3;
               if (p.y > rows) {
                 p.y = -2;
                 p.x += width * 0.37;
               }
               if (p.x > width) p.x -= width;
+            }
+            if (snowing) {
+              const size = p.depth > 0.82 ? 2 : 1;
+              ctx.fillStyle = p.depth > 0.45 ? '#f6faff' : '#c8d9ed';
+              ctx.fillRect(Math.round(p.x), Math.round(p.y), size, p.depth > 0.94 ? 2 : 1);
+              continue;
             }
             ctx.fillStyle = spec.weather === 'leaves'
               ? (p.tone < 0.35 ? '#e1ad52' : p.tone < 0.7 ? '#c66a37' : '#a9472e')
