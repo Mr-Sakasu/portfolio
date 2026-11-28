@@ -57,15 +57,7 @@ html[data-palette='winter'][data-theme='light'] {
 }
 
 @media (max-width: 767px) {
-  html[data-palette='winter'] {
-    --site-bg-glow:
-      radial-gradient(ellipse 110% 43% at 0% 9%, rgba(206, 72, 113, 0.49), transparent),
-      radial-gradient(ellipse 120% 48% at 100% 77%, rgba(91, 173, 137, 0.3), transparent),
-      linear-gradient(155deg, #4d2944 0%, #352c48 48%, #284c45 100%);
-    --site-header-bg: rgba(64, 35, 57, 0.93);
-  }
-
-  html[data-palette='winter'][data-theme='light'] {
+  html[data-palette='winter'][data-theme] {
     --site-bg-glow: none;
     --site-header-bg: var(--site-surface-strong);
   }
