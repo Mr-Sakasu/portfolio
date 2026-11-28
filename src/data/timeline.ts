@@ -29,6 +29,14 @@ export const timelineData: Record<string, TimelineEvent[]> = {
         },
         {
             date: '2026-11',
+            title: 'AtCoder Algorithm (Cyan)',
+            desc: 'Reached cyan in algorithm contests.',
+            color: 'cyan',
+            icon: '🏆',
+            tags: ['C++', 'Algorithms'],
+        },
+        {
+            date: '2026-11',
             title: 'Nomura Research Institute (NRI) IT Solution Internship',
             desc: 'Worked on developing an automated system to help people keep up with technology news.',
             color: 'green',
@@ -127,6 +135,14 @@ export const timelineData: Record<string, TimelineEvent[]> = {
         },
         {
             date: '2026-11',
+            title: 'AtCoder 算法竞赛 (青名)',
+            desc: '算法竞赛达到青名。',
+            color: 'cyan',
+            icon: '🏆',
+            tags: ['C++', '算法'],
+        },
+        {
+            date: '2026-11',
             title: '野村综合研究所 (NRI) IT 解决方案实习',
             desc: '技术信息收集自动化工作流开发',
             color: 'green',
@@ -222,6 +238,14 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             color: 'blue',
             icon: '✒',
             tags: ['C++', 'Python', '数理最適化', '感情コンピューティング'],
+        },
+        {
+            date: '2026-11',
+            title: 'AtCoder Algorithm 水色',
+            desc: 'アルゴリズム部門で水色に到達。',
+            color: 'cyan',
+            icon: '🏆',
+            tags: ['C++', 'Algorithms'],
         },
         {
             date: '2026-11',
