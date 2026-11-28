@@ -1,9 +1,12 @@
 export const CURRENT_MONTH_TOKEN = '__CURRENT_MONTH__';
 
+const doubleDegreeNewsletterUrl = 'http://www.ipo.titech.ac.jp/tsinghua/2026/11/10/newsletter-no-2026-01.html';
+
 export interface TimelineEvent {
     date: string;
     title: string;
     desc: string;
+    descHref?: string;
     color: 'blue' | 'yellow' | 'gray' | 'green' | 'red' | 'cyan';
     icon: string;
     /** What the entry was done with — languages, tools, fields — shown as chips. */
@@ -23,6 +26,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             date: CURRENT_MONTH_TOKEN,
             title: 'Now',
             desc: 'Researching toward a Japan–China double degree...',
+            descHref: doubleDegreeNewsletterUrl,
             color: 'blue',
             icon: '✒',
             tags: ['C++', 'Python', 'Optimization', 'Affective Computing'],
@@ -129,6 +133,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             date: CURRENT_MONTH_TOKEN,
             title: '现在',
             desc: '以中日双学位为目标进行研究中...',
+            descHref: doubleDegreeNewsletterUrl,
             color: 'blue',
             icon: '✒',
             tags: ['C++', 'Python', '数理优化', '情感计算'],
@@ -235,6 +240,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             date: CURRENT_MONTH_TOKEN,
             title: '現在',
             desc: '日中のダブルディグリーを目指して研究中...',
+            descHref: doubleDegreeNewsletterUrl,
             color: 'blue',
             icon: '✒',
             tags: ['C++', 'Python', '数理最適化', '感情コンピューティング'],

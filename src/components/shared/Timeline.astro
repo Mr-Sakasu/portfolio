@@ -1,110 +1,70 @@
 ---
 import { CURRENT_MONTH_TOKEN, timelineData } from '../../data/timeline';
 
-const { lang, variant = 'default' } = Astro.props;
-const events = timelineData[lang] || timelineData['en'];
+interface Props {
+    lang: string;
+    variant?: 'default' | 'journal';
+}
 
-const toneByColor = {
-    blue: {
-        dot: 'bg-blue-300',
-        card: 'border-slate-700/90 hover:border-blue-300/35',
-        badge: 'border-blue-300/30 bg-blue-500/10 text-blue-100',
-    },
-    yellow: {
-        dot: 'bg-cyan-300',
-        card: 'border-slate-700/90 hover:border-cyan-300/35',
-        badge: 'border-cyan-300/30 bg-cyan-500/10 text-cyan-100',
-    },
-    cyan: {
-        dot: 'bg-cyan-300',
-        card: 'border-slate-700/90 hover:border-cyan-300/35',
-        badge: 'border-cyan-300/30 bg-cyan-500/10 text-cyan-100',
-    },
-    green: {
-        dot: 'bg-green-300',
-        card: 'border-slate-700/90 hover:border-green-300/35',
-        badge: 'border-green-300/30 bg-green-500/10 text-green-100',
-    },
-    gray: {
-        dot: 'bg-slate-300',
-        card: 'border-slate-700/90 hover:border-slate-300/35',
-        badge: 'border-slate-300/30 bg-slate-500/10 text-slate-100',
-    },
-    red: {
-        dot: 'bg-red-300',
-        card: 'border-slate-700/90 hover:border-red-300/35',
-        badge: 'border-red-300/30 bg-red-500/10 text-red-100',
-    },
-} as const;
+const { lang, variant = 'default' } = Astro.props;
+const events = timelineData[lang] ?? timelineData.en;
+
+const nodeColors = {
+    blue: '#93c5fd',
+    yellow: '#facc69',
+    gray: '#a8b6ca',
+    green: '#86d7a8',
+    red: '#f79ba7',
+    cyan: '#67d8e9',
+};
 ---
 
-<div class:list={["timeline relative overflow-hidden px-1 py-2 md:px-3 md:py-6", { "timeline--journal": variant === "journal" }]}>
-    <div aria-hidden="true" class="timeline-stem pointer-events-none absolute left-[1.375rem] md:left-1/2 -translate-x-1/2 top-0 bottom-0 w-[2px] bg-gradient-to-b from-transparent via-slate-300/85 to-transparent"></div>
-
-    {events.map((event, index) => {
-        const isLeft = index % 2 === 0;
-        const tone = toneByColor[event.color] ?? toneByColor.blue;
+<ol class:list={['timeline', { 'timeline--journal': variant === 'journal' }]} role="list">
+    {events.map(event => {
         const isCurrent = event.date === CURRENT_MONTH_TOKEN;
 
         return (
-            <article class="timeline-item relative mb-6 last:mb-0 md:mb-8" data-reveal>
-                {/* Both cells are pinned to row 1. The dot sits in the middle
-                    column, so a card placed to its left would otherwise be
-                    auto-flowed onto a second row — grid never fills backwards
-                    — dropping every left-hand card the height of its own dot
-                    below the line it belongs to. */}
-                <div class="timeline-grid relative grid grid-cols-[2.25rem_minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] items-start">
-                    <div class="timeline-marker relative row-start-1 col-start-1 md:col-start-2 flex justify-center pt-2">
-                        <span class="z-10 grid h-8 w-8 place-items-center rounded-full border border-slate-600/80 bg-[#0f131d]">
-                            <span class={`h-2.5 w-2.5 rounded-full ${tone.dot}`}></span>
-                        </span>
-                    </div>
-
-                    <div class={`timeline-body row-start-1 col-start-2 ${isLeft ? 'md:col-start-1 md:pr-6 md:text-right' : 'md:col-start-3 md:pl-6 md:text-left'}`}>
-                        <div class={`timeline-entry ${isCurrent ? 'timeline-card--current ' : ''}rounded-xl border bg-[#111722]/80 backdrop-blur-md px-4 py-3 md:px-5 md:py-4 shadow-[0_12px_30px_-28px_rgba(15,23,42,0.95)] transition-colors duration-300 ${tone.card}`}>
-                            <p class="timeline-date mb-2">
-                                <span class={`inline-flex items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-wide ${tone.badge}`}>
-                                    {event.date === CURRENT_MONTH_TOKEN ? (
-                                        <time data-current-month aria-label="Current month"></time>
-                                    ) : (
-                                        event.date
-                                    )}
-                                </span>
-                            </p>
-
-                            <h3 class={`timeline-title text-base md:text-lg font-bold text-white leading-snug ${isLeft ? 'md:flex-row-reverse' : ''}`}>
-                                {event.logo && (
-                                    <img
-                                        src={event.logo.src}
-                                        alt={event.logo.alt}
-                                        loading="lazy"
-                                        decoding="async"
-                                        width="28"
-                                        height="28"
-                                        class="timeline-logo"
-                                    />
-                                )}
-                                <span>{event.title}</span>
-                            </h3>
-
-                            <p class="mt-1.5 text-sm leading-relaxed text-gray-300">
-                                {event.desc}
-                            </p>
-
-                            {event.tags && event.tags.length > 0 && (
-                                <ul class={`timeline-tags ${isLeft ? 'md:justify-end' : ''}`} aria-label="Tags">
-                                    {event.tags.map((tag) => (
-                                        <li class="timeline-tag">{tag}</li>
-                                    ))}
-                                </ul>
+            <li class:list={['timeline-item', { 'timeline-item--current': isCurrent }]} style={{ '--node-color': nodeColors[event.color] }}>
+                <span class="timeline-branch" aria-hidden="true"></span>
+                <article class="timeline-entry" data-reveal>
+                    <header class="timeline-heading">
+                        <h3 class="timeline-title">
+                            {event.logo && (
+                                <img
+                                    src={event.logo.src}
+                                    alt={event.logo.alt}
+                                    loading="lazy"
+                                    decoding="async"
+                                    width="28"
+                                    height="28"
+                                    class="timeline-logo"
+                                />
                             )}
-                        </div>
-                    </div>
-                </div>
-            </article>
+                            <span>{event.title}</span>
+                        </h3>
+                        {isCurrent ? (
+                            <time class="timeline-date" data-current-month aria-label="Current month"></time>
+                        ) : (
+                            <time class="timeline-date" datetime={event.date}>{event.date}</time>
+                        )}
+                    </header>
+
+                    <p class="timeline-description">
+                        {event.descHref ? (
+                            <a href={event.descHref} target="_blank" rel="noopener">{event.desc}</a>
+                        ) : event.desc}
+                    </p>
+
+                    {event.tags && event.tags.length > 0 && (
+                        <ul class="timeline-tags" aria-label="Tags">
+                            {event.tags.map(tag => <li class="timeline-tag">{tag}</li>)}
+                        </ul>
+                    )}
+                </article>
+            </li>
         );
     })}
-</div>
+</ol>
 
 <script>
     import { initTimeline } from './timeline-client';
@@ -113,145 +73,162 @@ const toneByColor = {
 </script>
 
 <style>
-    .timeline--journal { padding: 0; overflow: visible; }
-    .timeline--journal .timeline-stem,
-    .timeline--journal .timeline-marker { display: none; }
-    .timeline--journal .timeline-item { margin: 0; }
-    .timeline--journal .timeline-grid { display: block; }
-    .timeline--journal .timeline-body { padding: 0; text-align: left; }
-    .timeline--journal .timeline-entry {
-        display: grid;
-        grid-template-columns: 8rem minmax(0, 1fr);
-        column-gap: 2rem;
-        padding: 1.7rem 0;
-        border: 0;
-        border-bottom: 1px solid var(--site-card-border);
-        border-radius: 0;
-        background: transparent !important;
-        box-shadow: none;
-        backdrop-filter: none;
-    }
-    .timeline--journal .timeline-date { grid-column: 1; grid-row: 1 / span 3; margin: 0; }
-    .timeline--journal .timeline-date > span { border: 0; background: transparent !important; padding: 0; color: var(--site-accent) !important; font-size: 0.875rem; }
-    .timeline--journal .timeline-title { grid-column: 2; flex-direction: row; font-size: 1.125rem; font-weight: 500; }
-    .timeline--journal .timeline-entry > p:not(.timeline-date) { grid-column: 2; color: var(--site-muted); font-size: 1rem; line-height: 1.9; }
-    .timeline--journal .timeline-tags { grid-column: 2; justify-content: flex-start; gap: 0.5rem 0.9rem; }
-    .timeline--journal .timeline-tag { border: 0; padding: 0; background: transparent; color: var(--site-subtle); font-size: 0.875rem; line-height: 1.5; white-space: normal; overflow-wrap: anywhere; }
-    @media (max-width: 767px) {
-        .timeline--journal .timeline-entry { padding: 1rem 0.5rem; }
-        .timeline--journal .timeline-title { line-height: 1.3; }
-        .timeline--journal .timeline-entry > p:not(.timeline-date) { line-height: 1.45; }
-        .timeline--journal .timeline-tags { margin-top: 0.3rem; gap: 0.15rem 0.9rem; }
-        .timeline--journal .timeline-tag { line-height: 1.4; }
-    }
-    @media (max-width: 560px) {
-        .timeline--journal .timeline-entry { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
-        .timeline--journal .timeline-date { grid-column: 1; grid-row: auto; }
-        .timeline--journal .timeline-entry > p:not(.timeline-date),
-        .timeline--journal .timeline-tags { margin-top: 0; }
-        .timeline--journal .timeline-title,
-        .timeline--journal .timeline-entry > p:not(.timeline-date),
-        .timeline--journal .timeline-tags { grid-column: 1; }
+    .timeline {
+        --rail-offset: 0.8rem;
+        --rail-width: 2.75rem;
+        --node-center: 1.6rem;
+        --rail-color: var(--site-card-border-hover);
+        margin: 0;
+        padding: 0;
+        list-style: none;
     }
 
-    /* The same chip the project cards wear, so a tag reads as the same kind of
-       thing on either side of the page. */
+    .timeline-item {
+        --branch-color: var(--node-color);
+        position: relative;
+        padding-inline-start: var(--rail-width);
+    }
+
+    .timeline-item::before {
+        content: '';
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: var(--rail-offset);
+        border-inline-start: 1px solid var(--rail-color);
+    }
+
+    .timeline-item:first-child::before { inset-block-start: var(--node-center); }
+
+    .timeline-item:last-child::before {
+        inset-block-end: auto;
+        block-size: var(--node-center);
+    }
+
+    .timeline-item:only-child::before { display: none; }
+
+    .timeline-branch {
+        position: absolute;
+        inset-block-start: var(--node-center);
+        inset-inline-start: var(--rail-offset);
+        inline-size: calc(var(--rail-width) - var(--rail-offset));
+        border-block-start: 1px solid color-mix(in srgb, var(--branch-color) 48%, transparent);
+    }
+
+    .timeline-branch::before {
+        content: '';
+        position: absolute;
+        inset-block-start: -0.37rem;
+        inset-inline-start: -0.33rem;
+        inline-size: 0.7rem;
+        block-size: 0.7rem;
+        border: 2px solid var(--branch-color);
+        border-radius: 50%;
+        background: var(--site-bg);
+    }
+
+    :global(html[data-theme='light']) .timeline-item {
+        --branch-color: color-mix(in srgb, var(--node-color) 62%, #254460);
+    }
+
+    .timeline-item--current .timeline-branch { --branch-color: var(--site-accent); }
+
+    .timeline-item--current .timeline-branch::before {
+        background: var(--branch-color);
+        box-shadow: 0 0 0 0.2rem rgba(var(--site-accent-rgb), 0.15);
+    }
+
+    .timeline-entry {
+        padding: 0.9rem 1rem 1.05rem;
+        border-block-end: 1px solid var(--site-card-border);
+        background: var(--site-card-bg);
+    }
+
+    .timeline--journal .timeline-entry { background: transparent; }
+
+    .timeline-item--current .timeline-entry {
+        border-radius: 0.4rem 0.4rem 0 0;
+        background: rgba(var(--site-accent-rgb), 0.055);
+    }
+
+    .timeline-item:last-child .timeline-entry { border-block-end: 0; }
+
+    .timeline-heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.45rem 1rem;
+    }
+
     .timeline-title {
         display: flex;
         align-items: center;
         gap: 0.6rem;
+        color: var(--site-text);
+        font-size: 1.05rem;
+        font-weight: 600;
+        line-height: 1.4;
+        overflow-wrap: anywhere;
     }
 
-    /* On a white tile, so a dark or transparent mark reads on either theme. */
+    .timeline-date {
+        color: var(--site-muted);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.79rem;
+        white-space: nowrap;
+    }
+
+    .timeline-item--current .timeline-date { color: var(--site-accent); }
+
     .timeline-logo {
-        width: 1.75rem;
-        height: 1.75rem;
+        inline-size: 1.55rem;
+        block-size: 1.55rem;
         flex-shrink: 0;
-        border-radius: 0.35rem;
+        border-radius: 0.3rem;
         background: #fff;
         object-fit: contain;
         padding: 0.15rem;
     }
 
+    .timeline-description {
+        margin-block-start: 0.35rem;
+        color: var(--site-muted);
+        font-size: 0.94rem;
+        line-height: 1.55;
+    }
+
+    .timeline-description a:is(:hover, :focus-visible) {
+        text-decoration: underline;
+        text-underline-offset: 0.16em;
+    }
+
     .timeline-tags {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.35rem;
-        margin-top: 0.85rem;
+        gap: 0.3rem 0.45rem;
+        margin-block-start: 0.55rem;
     }
 
     .timeline-tag {
-        display: inline-flex;
-        align-items: center;
-        border: 1px solid rgba(148, 163, 184, 0.22);
-        border-radius: 0.2rem;
-        padding: 0.28rem 0.5rem;
-        color: rgba(226, 232, 240, 0.8);
-        font-size: 0.65rem;
-        font-weight: 650;
-        line-height: 1;
-        white-space: nowrap;
+        padding: 0.15rem 0.45rem;
+        border: 1px solid var(--site-card-border);
+        border-radius: 0.25rem;
+        background: var(--site-chip-bg);
+        color: var(--site-subtle);
+        font-size: 0.74rem;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
     }
 
-    :global(html[data-theme='light']) .timeline-tag {
-        border-color: rgba(15, 23, 42, 0.14);
-        color: rgba(30, 41, 59, 0.85);
-    }
-
-    @property --timeline-beam-angle {
-        syntax: '<angle>';
-        initial-value: 0deg;
-        inherits: false;
-    }
-
-    div.timeline-card--current {
-        position: relative;
-        border-color: var(--timeline-beam-soft, rgba(56, 189, 248, 0.55));
-        box-shadow: 0 0 28px -4px var(--timeline-beam-glow, rgba(56, 189, 248, 0.45));
-    }
-
-    /* A bright line that travels around the card edge. */
-    .timeline-card--current::after {
-        content: '';
-        position: absolute;
-        inset: -1px;
-        border-radius: inherit;
-        padding: 2px;
-        background: conic-gradient(
-            from var(--timeline-beam-angle),
-            transparent 0deg,
-            transparent 250deg,
-            var(--timeline-beam-soft, rgba(56, 189, 248, 0.55)) 305deg,
-            var(--timeline-beam-core, #22d3ee) 330deg,
-            transparent 360deg
-        );
-        -webkit-mask:
-            linear-gradient(#fff 0 0) content-box,
-            linear-gradient(#fff 0 0);
-        -webkit-mask-composite: xor;
-        mask:
-            linear-gradient(#fff 0 0) content-box,
-            linear-gradient(#fff 0 0);
-        mask-composite: exclude;
-        animation: timeline-beam 3.2s linear infinite;
-        pointer-events: none;
-    }
-
-    @keyframes timeline-beam {
-        to {
-            --timeline-beam-angle: 360deg;
+    @media (max-width: 560px) {
+        .timeline {
+            --rail-offset: 0.48rem;
+            --rail-width: 1.55rem;
+            --node-center: 1.43rem;
         }
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-        .timeline-card--current::after {
-            animation: none;
-            background: conic-gradient(
-                from 0deg,
-                var(--timeline-beam-soft, rgba(56, 189, 248, 0.55)),
-                var(--timeline-beam-core, #22d3ee),
-                var(--timeline-beam-soft, rgba(56, 189, 248, 0.55))
-            );
-        }
+        .timeline-entry { padding: 0.75rem 0.55rem 0.9rem; }
+        .timeline-heading { flex-direction: column; gap: 0.12rem; }
+        .timeline-title { font-size: 1rem; }
+        .timeline-description { font-size: 0.9rem; }
     }
 </style>

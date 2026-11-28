@@ -11,8 +11,9 @@ const timelineWindow = window as Window & {
 
 const refreshCurrentMonth = () => {
   const formatted = formatCurrentMonth();
-  document.querySelectorAll('[data-current-month]').forEach((node) => {
+  document.querySelectorAll<HTMLTimeElement>('time[data-current-month]').forEach((node) => {
     node.textContent = formatted;
+    node.dateTime = formatted;
   });
 };
 
