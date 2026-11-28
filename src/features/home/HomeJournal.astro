@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { getUi, type Locale } from '../../i18n';
 import HeroName from './HeroName.astro';
+import HolidayBackdrop from '../../components/chrome/HolidayBackdrop.astro';
 import Timeline from '../../components/shared/Timeline.astro';
 import JournalSkills from './JournalSkills.astro';
 import SkillLevelGuide from '../../components/shared/SkillLevelGuide.astro';
@@ -24,6 +25,7 @@ const experiments = [
 ---
 <div class="journal" data-home-layout="journal">
   <section class="journal-hero" aria-labelledby="journal-name">
+    {siteAppearance.background === 'snow' && <HolidayBackdrop placement="hero" />}
     <div class="journal-hero__text">
       <h1 id="journal-name"><HeroName name={t['hero.title']} /></h1>
       <p class="journal-hero__bio">{t['hero.subtitle']}</p>
@@ -221,9 +223,21 @@ const experiments = [
       -webkit-backdrop-filter: blur(0.75px);
       backdrop-filter: blur(0.75px);
     }
-    .journal-hero { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.25rem; padding: 1.5rem 0 1.75rem; text-align: center; }
+    :global(html[data-palette='winter'][data-theme='light']) .journal::before {
+      background-color: transparent;
+    }
+    .journal-hero {
+      --holiday-hero-gutter: 1rem;
+      position: relative;
+      isolation: isolate;
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 1.25rem;
+      padding: 1.5rem 0 1.75rem;
+      text-align: center;
+    }
     .journal-hero__text { min-width: 0; width: 100%; }
-    .journal-hero h1 { margin: 0.25rem 0 0.65rem; font-size: clamp(2.75rem, 14vw, 3.5rem); }
+    .journal-hero h1 { margin: 0.25rem 0 0.65rem; font-size: clamp(2.35rem, 14vw, 3.5rem); }
     .journal-hero__bio { max-width: 32ch; margin-inline: auto; line-height: 1.45; text-wrap: balance; }
     .journal-hero__links { justify-content: center; row-gap: 0.35rem; margin-top: 0.65rem; }
     .journal-profile { display: grid; justify-items: center; gap: 0.5rem; }

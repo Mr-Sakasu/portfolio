@@ -1,4 +1,9 @@
 ---
+interface Props {
+  placement?: 'background' | 'hero';
+}
+
+const { placement = 'background' } = Astro.props;
 const bulbs = [
   { x: 8, y: 48, color: '#ffcb6b' },
   { x: 24, y: 71, color: '#ff7187' },
@@ -9,7 +14,7 @@ const bulbs = [
 ];
 ---
 
-<div class="holiday-backdrop">
+<div class:list={['holiday-backdrop', `holiday-backdrop--${placement}`]} aria-hidden="true">
   {['left', 'right'].map(side => (
     <div class:list={['light-string', `light-string--${side}`]}>
       {bulbs.map(({ x, y, color }, index) => (
@@ -43,22 +48,29 @@ const bulbs = [
     --snowbank-base: #4a6988;
     --snowbank-edge: #d3e3ee;
     --lantern-frame: #4c4b63;
-    --ambient-gold: rgba(255, 194, 104, 0.25);
+    --corner-glow: rgba(255, 194, 104, 0.25);
+    --lantern-glow: #ffc7789c;
+    --snowbank-glint: rgba(255, 234, 193, 0.6);
     --star-glow: rgba(255, 210, 128, 0.67);
     --light-cord: #889d90;
     position: absolute;
     inset: 0;
     overflow: hidden;
+    pointer-events: none;
   }
+
+  .holiday-backdrop--hero { display: none; }
 
   :global(html[data-theme='light']) .holiday-backdrop {
     --snowbank-top: #f7fbff;
     --snowbank-base: #a8c1d8;
     --snowbank-edge: #edf5fa;
-    --lantern-frame: #765a54;
-    --ambient-gold: rgba(240, 166, 64, 0.22);
+    --lantern-frame: #506681;
+    --corner-glow: rgba(118, 160, 206, 0.17);
+    --lantern-glow: rgba(137, 184, 230, 0.53);
+    --snowbank-glint: rgba(231, 244, 255, 0.65);
     --star-glow: rgba(233, 161, 58, 0.48);
-    --light-cord: #ad998a;
+    --light-cord: #8299ad;
   }
 
   .holiday-corner {
@@ -87,7 +99,7 @@ const bulbs = [
     position: absolute;
     inset: -16% -36% -19%;
     z-index: -2;
-    background: radial-gradient(ellipse 45% 32% at 53% 67%, var(--ambient-gold), transparent);
+    background: radial-gradient(ellipse 45% 32% at 53% 67%, var(--corner-glow), transparent);
   }
 
   .holiday-corner img {
@@ -132,7 +144,7 @@ const bulbs = [
     height: clamp(15px, 2.3vw, 31px);
     z-index: -1;
     background:
-      radial-gradient(ellipse at 31% 0%, rgba(255, 234, 193, 0.6), transparent 42%),
+      radial-gradient(ellipse at 31% 0%, var(--snowbank-glint), transparent 42%),
       linear-gradient(to bottom, var(--snowbank-edge), var(--snowbank-top) 47%, var(--snowbank-base));
     clip-path: polygon(0 79%, 5% 69%, 10% 69%, 10% 54%, 17% 54%, 17% 41%, 24% 41%, 24% 29%, 32% 29%, 32% 20%, 41% 20%, 41% 11%, 55% 11%, 55% 16%, 65% 16%, 65% 28%, 75% 28%, 75% 39%, 83% 39%, 83% 52%, 90% 52%, 90% 64%, 96% 64%, 100% 80%, 91% 85%, 80% 93%, 56% 98%, 26% 96%, 9% 89%);
   }
@@ -149,7 +161,7 @@ const bulbs = [
     border: 2px solid var(--lantern-frame);
     border-bottom-width: 3px;
     background: linear-gradient(90deg, #e9a356, #fff0b0 54%, #e9a356);
-    box-shadow: 0 0 9px 2px #ffc7789c, 0 0 25px 9px var(--ambient-gold);
+    box-shadow: 0 0 9px 2px var(--lantern-glow), 0 0 25px 9px var(--corner-glow);
   }
 
   .holiday-corner--santa .lantern { left: 34%; }
@@ -206,19 +218,28 @@ const bulbs = [
   }
 
   @media (max-width: 767px) {
-    .holiday-backdrop {
+    .holiday-backdrop--background { display: none; }
+
+    .holiday-backdrop--hero {
       --edge-offset: clamp(3px, 1.4vw, 10px);
-      --ground: clamp(1rem, calc(100% - 29rem), 43svh);
+      --ground: var(--holiday-hero-ground, 1.75rem);
       --tree-height: clamp(76px, 24vw, 118px);
       --santa-height: clamp(57px, 17.5vw, 83px);
       --snowman-height: clamp(37px, 11vw, 56px);
+      display: block;
+      inset-inline: calc(-1 * var(--holiday-hero-gutter, 0px));
+      z-index: -1;
+    }
+
+    :global(html[data-theme='light']) .holiday-backdrop--hero {
+      --corner-glow: transparent;
     }
 
     .holiday-corner--santa { --corner-width: clamp(68px, 23vw, 101px); }
     .holiday-corner--tree { --corner-width: clamp(67px, 19vw, 100px); }
     .snowbank { inset-inline: -6%; }
     .holiday-corner--santa .snowbank { inset-inline-end: -18%; }
-    .light-string { top: 9.7rem; }
+    .light-string { top: 0; }
   }
 
   @media (prefers-reduced-motion: reduce) {

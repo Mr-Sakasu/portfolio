@@ -2,8 +2,10 @@
 import { Image } from 'astro:assets';
 import HeroName from './HeroName.astro';
 import { getUi, type Locale } from '../../i18n';
+import HolidayBackdrop from '../../components/chrome/HolidayBackdrop.astro';
 import Timeline from '../../components/shared/Timeline.astro';
 import SkillStack from '../../components/shared/SkillStack.astro';
+import { siteAppearance } from '../../config/appearance';
 import { selectPlaylists, sortTracks, trackArtist } from '../playlist/select';
 import { projectData, projectSlugs } from '../../data/projects';
 import profileImage from '../../assets/sakasu.jpg';
@@ -97,6 +99,11 @@ const schools = [
                             GitHub <span aria-hidden="true">↗</span>
                         </a>
                     </div>
+                    {siteAppearance.background === 'snow' && (
+                        <div class="home-profile-holiday">
+                            <HolidayBackdrop placement="hero" />
+                        </div>
+                    )}
                 </div>
                 <div class="card-photo" aria-hidden="true"></div>
             </section>
@@ -405,6 +412,19 @@ const schools = [
         container-type: inline-size;
         border-left: 3px solid var(--site-accent);
         background: var(--site-card-bg);
+    }
+
+    .home-profile-holiday { display: none; }
+
+    @media (max-width: 767px) {
+        .home-profile-holiday {
+            --holiday-hero-ground: 0.5rem;
+            position: relative;
+            isolation: isolate;
+            display: block;
+            height: clamp(88px, 27vw, 132px);
+            margin: -1rem -1rem -0.75rem;
+        }
     }
 
     .home-school-row {
