@@ -32,6 +32,8 @@ const bulbs = [
         <img class="santa-arm" src="/scenes/santa.png" alt="" width="46" height="49" />
       </div>
       <span class="santa-ho">Ho ho!</span>
+      <span class="santa-ho santa-ho--tap">Ho ho ho!</span>
+      <span class="santa-burst">{[0, 1, 2, 3, 4, 5].map(i => <i style={{ '--i': i }}></i>)}</span>
     </div>
   </div>
   <div class="holiday-corner holiday-corner--tree">
@@ -310,6 +312,61 @@ const bulbs = [
     animation: holiday-twinkle 6.4s var(--delay) ease-in-out infinite;
   }
 
+  /* Tap reaction: one big hop, a fast wave, a bubble and a burst of sparkles. */
+  .santa.is-ho .santa-body { animation: santa-tap-hop 0.9s steps(1, end); }
+  .santa.is-ho .santa-arm { animation: santa-tap-wave 0.9s ease-in-out; }
+  .santa.is-ho .santa-ho:not(.santa-ho--tap) { animation: none; opacity: 0; }
+  .santa-ho--tap { animation: none; }
+  .santa.is-ho .santa-ho--tap { animation: santa-tap-bubble 1.6s ease-out; }
+
+  .santa-burst {
+    position: absolute;
+    left: 50%;
+    top: 30%;
+  }
+
+  .santa-burst i {
+    --angle: calc(var(--i) * 60deg - 150deg);
+    position: absolute;
+    width: calc(var(--px) * 2);
+    aspect-ratio: 1;
+    background: #ffeab1;
+    box-shadow: 0 0 6px 1px #ffcb6b;
+    opacity: 0;
+  }
+
+  .santa-burst i:nth-child(even) { background: #ff7187; box-shadow: 0 0 6px 1px #ff7187; }
+  .santa.is-ho .santa-burst i { animation: santa-tap-burst 0.8s ease-out; }
+
+  @keyframes santa-tap-hop {
+    0%, 100% { transform: translateY(0); }
+    10% { transform: translateY(0) scaleY(0.9); }
+    20% { transform: translateY(calc(var(--px) * -8)); }
+    35% { transform: translateY(calc(var(--px) * -10)); }
+    50% { transform: translateY(calc(var(--px) * -5)); }
+    62% { transform: translateY(0) scaleY(0.92); }
+    75% { transform: translateY(calc(var(--px) * -2)); }
+    88% { transform: translateY(0); }
+  }
+
+  @keyframes santa-tap-wave {
+    0%, 100% { transform: rotate(0deg); }
+    15%, 45%, 75% { transform: rotate(-22deg); }
+    30%, 60%, 90% { transform: rotate(10deg); }
+  }
+
+  @keyframes santa-tap-bubble {
+    0% { opacity: 0; transform: translateY(6px) scale(0.6); }
+    12% { opacity: 1; transform: translateY(-6px) scale(1.15); }
+    22%, 75% { opacity: 1; transform: translateY(-6px) scale(1); }
+    100% { opacity: 0; transform: translateY(-14px) scale(1); }
+  }
+
+  @keyframes santa-tap-burst {
+    0% { opacity: 1; transform: rotate(var(--angle)) translateX(0) scale(1); }
+    100% { opacity: 0; transform: rotate(var(--angle)) translateX(calc(var(--santa-height) * 0.7)) scale(0.4); }
+  }
+
   @keyframes santa-wave {
     0%, 48%, 100% { transform: rotate(0deg); }
     6%, 18%, 30% { transform: rotate(-16deg); }
@@ -392,7 +449,9 @@ const bulbs = [
 
   @media (prefers-reduced-motion: reduce) {
     .lit-tree::before, .light-bulb, .tree-sparkle, .tree-halo, .tree-rays,
-    .santa-body, .santa-arm, .santa-ho { animation: none; }
+    .santa-body, .santa-arm, .santa-ho, .santa.is-ho .santa-body, .santa.is-ho .santa-arm,
+    .santa.is-ho .santa-burst i { animation: none; }
+    .santa.is-ho .santa-ho--tap { animation: santa-tap-bubble 1.6s steps(1, end); }
   }
 </style>
 
@@ -408,4 +467,23 @@ const bulbs = [
   document.addEventListener('astro:before-swap', () => { stops.forEach(stop => stop()); stops = []; });
   document.addEventListener('astro:page-load', initTrees);
   initTrees();
+
+  // The backdrop sits behind the page and ignores pointer events, so hit-test
+  // Santa from a document listener and leave real controls their own clicks.
+  const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="button"], [contenteditable]';
+  document.addEventListener('click', event => {
+    if ((event.target as Element | null)?.closest?.(INTERACTIVE)) return;
+    for (const santa of document.querySelectorAll<HTMLElement>('.holiday-backdrop .santa')) {
+      const box = santa.getBoundingClientRect();
+      const pad = 6;
+      if (!box.width || event.clientX < box.left - pad || event.clientX > box.right + pad
+        || event.clientY < box.top - pad || event.clientY > box.bottom + pad) continue;
+      santa.classList.remove('is-ho');
+      void santa.offsetWidth; // restart the reaction on repeated taps
+      santa.classList.add('is-ho');
+      clearTimeout(Number(santa.dataset.hoTimer));
+      santa.dataset.hoTimer = String(window.setTimeout(() => santa.classList.remove('is-ho'), 1700));
+      break;
+    }
+  });
 </script>
