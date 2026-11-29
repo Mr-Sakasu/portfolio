@@ -26,13 +26,22 @@ const bulbs = [
     <div class="snowbank"></div>
     <div class="lantern"></div>
     <img class="snowman" src="/scenes/snowman.png" alt="" width="45" height="61" />
-    <img class="santa" src="/scenes/santa.png" alt="" width="46" height="49" />
+    <div class="santa">
+      <div class="santa-body">
+        <img class="santa-base" src="/scenes/santa.png" alt="" width="46" height="49" />
+        <img class="santa-arm" src="/scenes/santa.png" alt="" width="46" height="49" />
+      </div>
+      <span class="santa-ho">Ho ho!</span>
+    </div>
   </div>
   <div class="holiday-corner holiday-corner--tree">
     <div class="snowbank"></div>
     <div class="lantern"></div>
     <div class="lit-tree">
-      <img src="/scenes/christmas-tree.png" alt="" width="69" height="153" />
+      <span class="tree-halo"></span>
+      <span class="tree-rays"></span>
+      <canvas class="tree-3d" width="69" height="153"></canvas>
+      <span class="tree-sparkle"></span>
     </div>
   </div>
 </div>
@@ -41,7 +50,7 @@ const bulbs = [
   .holiday-backdrop {
     --edge-offset: clamp(16px, (100vw - 1080px) / 14, 80px);
     --ground: 5.5rem;
-    --tree-height: clamp(118px, 13.5vw, 194px);
+    --tree-height: clamp(126px, 15vw, 214px);
     --santa-height: clamp(82px, (100vw - 1000px) / 3.8, 112px);
     --snowman-height: clamp(56px, (100vw - 1090px) / 4.5, 78px);
     --snowbank-top: #a8c5dd;
@@ -120,12 +129,114 @@ const bulbs = [
   }
 
   .santa {
+    /* One sprite pixel, so motion snaps to the pixel grid. */
+    --px: calc(var(--santa-height) / 49);
     left: 34%;
     height: var(--santa-height);
+    aspect-ratio: 46 / 49;
+  }
+
+  .santa-body {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 100%;
+    animation: santa-ho-hop 7.2s steps(1, end) infinite;
+  }
+
+  .santa-body img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The base sprite minus the raised arm; the arm is a second copy that pivots at the shoulder. */
+  .santa-base {
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 43%, 26.1% 43%, 26.1% 22.4%, 21.7% 22.4%, 21.7% 14.3%, 0 14.3%);
+  }
+
+  .santa-arm {
+    clip-path: polygon(0 14.3%, 21.7% 14.3%, 21.7% 22.4%, 26.1% 22.4%, 26.1% 53%, 0 53%);
+    transform-origin: 24% 47%;
+    animation: santa-wave 7.2s ease-in-out infinite;
+  }
+
+  .santa-ho {
+    position: absolute;
+    bottom: 100%;
+    left: 62%;
+    padding: 2px 5px;
+    border: 2px solid var(--lantern-frame);
+    border-radius: 3px;
+    background: #fffaf0;
+    color: #b8323f;
+    font: 700 clamp(8px, 0.75vw, 11px) / 1.2 ui-monospace, monospace;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(4px) scale(0.8);
+    transform-origin: 0 100%;
+    animation: santa-bubble 7.2s ease-out infinite;
+  }
+
+  .santa-ho::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 6px;
+    border: 4px solid transparent;
+    border-top-color: var(--lantern-frame);
   }
 
   .lit-tree { position: relative; }
-  .lit-tree img { height: var(--tree-height); }
+
+  .tree-3d {
+    position: relative;
+    display: block;
+    height: var(--tree-height);
+    width: auto;
+    aspect-ratio: 69 / 153;
+    image-rendering: pixelated;
+  }
+
+  .tree-halo {
+    position: absolute;
+    left: 50%;
+    bottom: 4%;
+    width: 160%;
+    height: 82%;
+    z-index: -1;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse 50% 50% at 50% 55%, var(--star-glow), transparent 70%);
+    opacity: 0.45;
+    animation: tree-halo 6s ease-in-out infinite;
+  }
+
+  .tree-rays {
+    position: absolute;
+    left: 50%;
+    top: 6%;
+    width: 120%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: repeating-conic-gradient(from 0deg, var(--star-glow) 0deg 5deg, transparent 5deg 30deg);
+    mask: radial-gradient(circle, #000 8%, transparent 62%);
+    animation: tree-rays 26s linear infinite;
+  }
+
+  .tree-sparkle {
+    position: absolute;
+    left: 50%;
+    top: 4.5%;
+    width: 34%;
+    aspect-ratio: 1;
+    background:
+      linear-gradient(to right, transparent 46%, #fff6d6 46% 54%, transparent 54%),
+      linear-gradient(to bottom, transparent 46%, #fff6d6 46% 54%, transparent 54%);
+    mask: radial-gradient(circle, #000 18%, transparent 62%);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+    animation: tree-sparkle 4.6s ease-in-out infinite;
+  }
   .lit-tree::before {
     content: '';
     position: absolute;
@@ -199,13 +310,50 @@ const bulbs = [
     animation: holiday-twinkle 6.4s var(--delay) ease-in-out infinite;
   }
 
+  @keyframes santa-wave {
+    0%, 48%, 100% { transform: rotate(0deg); }
+    6%, 18%, 30% { transform: rotate(-16deg); }
+    12%, 24%, 36% { transform: rotate(7deg); }
+    42% { transform: rotate(-4deg); }
+  }
+
+  @keyframes santa-ho-hop {
+    0%, 54%, 100% { transform: translateY(0); }
+    56%, 66%, 76% { transform: translateY(calc(var(--px) * -3)); }
+    60%, 70%, 80% { transform: translateY(calc(var(--px) * -1)); }
+    63%, 73%, 83% { transform: translateY(0) scaleY(0.96); }
+    85% { transform: translateY(0); }
+    92% { transform: translateY(calc(var(--px) * -1)); }
+  }
+
+  @keyframes santa-bubble {
+    0%, 53% { opacity: 0; transform: translateY(4px) scale(0.8); }
+    57%, 84% { opacity: 1; transform: translateY(-4px) scale(1); }
+    90%, 100% { opacity: 0; transform: translateY(-10px) scale(1); }
+  }
+
+  @keyframes tree-halo {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.7; }
+  }
+
+  @keyframes tree-rays {
+    to { rotate: 360deg; }
+  }
+
+  @keyframes tree-sparkle {
+    0%, 55%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
+    70% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(45deg); }
+    85% { opacity: 0; transform: translate(-50%, -50%) scale(0.4) rotate(90deg); }
+  }
+
   @keyframes holiday-twinkle {
     0%, 100% { opacity: 0.67; }
     46% { opacity: 1; }
   }
 
   @media (min-width: 1200px) {
-    .lit-tree { transform: translateX(14px); }
+    .lit-tree { translate: 14px 0; }
   }
 
   @media (768px <= width < 1360px) {
@@ -243,6 +391,21 @@ const bulbs = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .lit-tree::before, .light-bulb { animation: none; }
+    .lit-tree::before, .light-bulb, .tree-sparkle, .tree-halo, .tree-rays,
+    .santa-body, .santa-arm, .santa-ho { animation: none; }
   }
 </style>
+
+<script>
+  import { startTree3d } from './tree-3d';
+
+  let stops: (() => void)[] = [];
+  function initTrees() {
+    stops.forEach(stop => stop());
+    stops = [...document.querySelectorAll<HTMLCanvasElement>('canvas.tree-3d')].map(startTree3d);
+  }
+
+  document.addEventListener('astro:before-swap', () => { stops.forEach(stop => stop()); stops = []; });
+  document.addEventListener('astro:page-load', initTrees);
+  initTrees();
+</script>
