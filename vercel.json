@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/jp",
+      "destination": "/ja/",
+      "permanent": false
+    },
+    {
+      "source": "/jp/",
+      "destination": "/ja/",
+      "permanent": false
+    }
+  ]
+}
