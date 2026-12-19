@@ -21,6 +21,8 @@ const links = {
     /** From the TUAT alumni association (2025-05). */
     thesisAward: 'https://tuat-dousoukai.org/wp01/wp-content/uploads/2025/05/4b93dfef8ab24685f946c29d69075c26.pdf',
     robocon2023: 'https://www.tuat.ac.jp/NEWS/activity/20230713_01.html',
+    /** The contest broadcast, from the semifinal against UTokyo (5:02:11). */
+    robocon2023Semifinal: 'https://www.youtube.com/watch?v=hSWufAEh3zQ&t=18131s',
 } as const;
 
 export interface TimelineEvent {
@@ -28,6 +30,8 @@ export interface TimelineEvent {
     title: string;
     desc: string;
     descHref?: string;
+    /** A recording of the entry, linked after the description with a play mark. */
+    clip?: { href: string; label: string };
     color: 'blue' | 'yellow' | 'gray' | 'green' | 'red' | 'cyan';
     icon: string;
     /** What the entry was done with — languages, tools, fields — shown as chips. */
@@ -156,6 +160,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             title: 'NHK Student Robocon 2023 Runner-up',
             desc: 'Carried by my teammates.',
             descHref: links.robocon2023,
+            clip: { href: links.robocon2023Semifinal, label: 'Semifinal vs UTokyo' },
             color: 'yellow',
             icon: '🤖',
             tags: ['C++', 'ROS', 'Embedded', 'Robotics'],
@@ -275,6 +280,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             title: 'NHK 学生机器人大赛 2023 亚军',
             desc: '被队友带飞。',
             descHref: links.robocon2023,
+            clip: { href: links.robocon2023Semifinal, label: '半决赛 vs 东京大学' },
             color: 'yellow',
             icon: '🤖',
             tags: ['C++', 'ROS', '嵌入式', '机器人'],
@@ -394,6 +400,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             title: 'NHK学生ロボコン2023 準優勝',
             desc: 'キャリーされました',
             descHref: links.robocon2023,
+            clip: { href: links.robocon2023Semifinal, label: '準決勝 vs 東京大学' },
             color: 'yellow',
             icon: '🤖',
             tags: ['C++', 'ROS', '組み込み', 'Robotics'],

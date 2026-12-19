@@ -53,6 +53,11 @@ const nodeColors = {
                         {event.descHref ? (
                             <a href={event.descHref} target="_blank" rel="noopener">{event.desc}</a>
                         ) : event.desc}
+                        {event.clip && (
+                            <a class="timeline-clip" href={event.clip.href} target="_blank" rel="noopener">
+                                <span class="timeline-clip-icon" aria-hidden="true">▶</span>{event.clip.label}
+                            </a>
+                        )}
                     </p>
 
                     {event.tags && event.tags.length > 0 && (
@@ -201,6 +206,18 @@ const nodeColors = {
     .timeline-description a:is(:hover, :focus-visible) {
         text-decoration: underline;
         text-underline-offset: 0.16em;
+    }
+
+    .timeline-clip {
+        margin-inline-start: 0.6rem;
+        color: var(--site-accent);
+        font-size: 0.86rem;
+        white-space: nowrap;
+    }
+
+    .timeline-clip-icon {
+        margin-inline-end: 0.3em;
+        font-size: 0.78em;
     }
 
     .timeline-tags {
