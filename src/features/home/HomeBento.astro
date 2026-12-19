@@ -7,7 +7,7 @@ import Timeline from '../../components/shared/Timeline.astro';
 import SkillStack from '../../components/shared/SkillStack.astro';
 import { siteAppearance } from '../../config/appearance';
 import { selectPlaylists, sortTracks, trackArtist } from '../playlist/select';
-import { projectData, projectSlugs } from '../../data/projects';
+import { projectData } from '../../data/projects';
 import profileImage from '../../assets/sakasu.jpg';
 import erProjectImage from '../../assets/er.png';
 
@@ -269,7 +269,9 @@ const schools = [
         <div class="home-project-grid">
             {projects.map((project, projectIndex) => (
                 <a
-                    href={`/${lang}/projects/${projectSlugs[projectIndex]}/`}
+                    href={project.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     class={`home-project-card group ${projectIndex === 0 ? 'home-project-card--feature md:col-span-7' : projectIndex === 1 ? 'md:col-span-5' : 'md:col-span-4'}`}
                     data-reveal
                     style={`--reveal-delay: ${(projectIndex % 3) * 80}ms;`}
