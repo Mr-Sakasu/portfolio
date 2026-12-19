@@ -59,6 +59,8 @@ export const projectData: Record<string, Project[]> = {
             title: "Competitive Programming",
             desc: "Reached cyan in both AtCoder algorithm and heuristic contests. Competed at the ICPC 2023 Asia Yokohama Regional.",
             image: "/kyopro.avif",
+            video: "/videos/projects/ahc033-cranes-demo.mp4",
+            poster: "/images/projects/ahc033-cranes-demo-poster.jpg",
             link: "https://atcoder.jp/users/Sakasu",
             tags: ["C++", "Algorithms", "Python"]
         },
@@ -108,6 +110,8 @@ export const projectData: Record<string, Project[]> = {
             title: "竞技编程 (算法竞赛)",
             desc: "AtCoder 算法竞赛和启发式竞赛均达到青名。参加过 ICPC 2023 亚洲横滨赛区。",
             image: "/kyopro.avif",
+            video: "/videos/projects/ahc033-cranes-demo.mp4",
+            poster: "/images/projects/ahc033-cranes-demo-poster.jpg",
             link: "https://atcoder.jp/users/Sakasu",
             tags: ["C++", "算法", "Python"]
         },
@@ -157,6 +161,8 @@ export const projectData: Record<string, Project[]> = {
             title: "競技プログラミング",
             desc: "AtCoder Algorithm・Heuristic ともに水色。ICPC 2023 Asia Yokohama Regional 出場",
             image: "/kyopro.avif",
+            video: "/videos/projects/ahc033-cranes-demo.mp4",
+            poster: "/images/projects/ahc033-cranes-demo-poster.jpg",
             link: "https://atcoder.jp/users/Sakasu",
             tags: ["C++", "Algorithms", "Python"]
         },
