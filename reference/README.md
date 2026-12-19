@@ -30,16 +30,18 @@ looked at.
 The drawing is what ships. Once a scene is in the reel it owes its photograph
 nothing but the shapes, and the shapes are already in `scenes.ts`.
 
-## If a photograph really should ship
+## Photographs that could ship
 
-Then it has to be one that may be. In order of least trouble:
+Only a photograph that may be republished could ship with the site. In order
+of least trouble, that is:
 
-1. **Take it yourself.** Then it is yours to license, and it can be committed
+1. **One I took myself**, which is mine to license and could be committed
    with everything else.
-2. **Use a free licence** — CC0, CC BY, or public domain. Wikimedia Commons
-   has all eight of these places. Credit the photographer and name the licence
-   next to wherever it is used; CC BY is not satisfied by a filename.
-3. **Buy it.** A stock licence usually permits this; the watermarked preview
-   never does.
+2. **One under a free licence** — CC0, CC BY, or public domain. Wikimedia
+   Commons has all eight of these places. The photographer and the licence
+   would be credited next to wherever it is used, since CC BY is not satisfied
+   by a filename.
+3. **One that was bought**, under a stock licence that permits it; a
+   watermarked preview never does.
 
 Anything else stays here, unread by git, and the pixels are the deliverable.

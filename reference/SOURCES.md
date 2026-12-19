@@ -44,8 +44,8 @@ outlives anyone's memory of where a file came from.
 
 These predate the arrangement and were found loose in the repo root. They are
 kept because they are what the scenes were drawn from, and deleting them would
-lose that provenance — but they must not be committed, published, or shipped.
-Replace them with free equivalents if the drawings are ever reworked.
+lose that provenance — but they are not committed, published, or shipped. If
+the drawings are ever reworked, these will give way to free equivalents.
 
 | file | scene | note |
 | --- | --- | --- |

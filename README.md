@@ -8,7 +8,7 @@
 
 ## レイアウト・配色・背景の設定
 
-`src/config/appearance.ts` の `siteAppearance` で、それぞれ独立して設定します。変更後は再ビルドしてください。訪問者用の切替メニューや URL パラメーターによる上書きはありません。明暗テーマの切替は従来どおりです。
+`src/config/appearance.ts` の `siteAppearance` で、それぞれ独立して設定しています。訪問者が切り替えられるのは明暗テーマだけです。
 
 ```ts
 export const siteAppearance: SiteAppearance = {
@@ -35,7 +35,7 @@ export const siteAppearance: SiteAppearance = {
 - **Star Watch**: 東京の夜空を Canvas で描画し、天体位置や観測条件を確認
 - **Playlist**: ローカルスクリプトで生成した静的 JSON から YouTube Music プレイリストを表示
 - **Bandit Lab**: 多腕バンディット問題を試せる小さなインタラクティブデモ
-- **Projects**: 制作物カードにデモ動画プレビューを表示
+- **Projects**: 制作物ごとにデモ動画やクリップを自動再生し、カードから各制作物のリンク先へ直接移動
 
 ## 実装で意識したこと
 
@@ -48,6 +48,8 @@ export const siteAppearance: SiteAppearance = {
 
 - Typing Game: `/videos/projects/type-game-demo.mp4`（音声なし軽量MP4、posterあり）
 - AI Commerce Agent: `/videos/projects/jd-global-demo.mp4`（音声なし軽量MP4、posterあり）
+- Competitive Programming: `/videos/projects/ahc033-cranes-demo.mp4`（AHC033 に提出したコードのクレーン操作を、問題のルールどおりにシミュレーションして描画した音声なしMP4、posterあり）
+- NHK Student Robocon: 学生ロボコン2023 の配信から、準決勝 東京大学戦の場面を YouTube 埋め込みで自動再生
 
 ## 技術スタック
 
@@ -60,36 +62,11 @@ export const siteAppearance: SiteAppearance = {
 
 ## 開発
 
-Node.js 24 LTS を推奨します（`.nvmrc` は 24.21.0）。Astro 7 の実行には Node.js 22.12 以上が必要です。nvm を使う場合は、初回に `nvm install`、以降は `nvm use` で切り替えてください。Vercel のビルド環境も Node.js 24.x に揃えます。
-
-```bash
-nvm use
-npm ci
-npm run dev
-```
-
-本番ビルドとプレビューは次のコマンドで確認します。
-
-```bash
-npm run build
-npm run preview
-```
-
-ブラウザー互換性データの更新警告が出た場合は、次のコマンドで依存関係とロックファイルを更新します。
-
-```bash
-npm install -D baseline-browser-mapping@latest
-npx update-browserslist-db@latest
-```
+Node.js 24 LTS（`.nvmrc` は 24.21.0）で開発しており、Vercel のビルド環境も Node.js 24.x に揃えています。`npm run dev` で開発サーバー、`npm run build` で静的サイトを生成します。
 
 ## プレイリストデータの更新
 
-プレイリストデータはローカルで生成し、静的 JSON として公開ビルドに含めます。API credential や OAuth token は公開物に含めません。
-
-```bash
-npm run playlist:auth
-npm run playlist:update
-```
+プレイリストデータはローカルのスクリプト（`npm run playlist:auth` / `npm run playlist:update`）で生成し、静的 JSON として公開ビルドに含めています。API credential や OAuth token は公開物に含めません。
 
 公開サイトは `src/data/` 以下の静的データを参照し、表示時にプレイリスト取得用の API へアクセスしません。
 
@@ -99,11 +76,7 @@ npm run playlist:update
 
 ## OGP 画像の更新
 
-リンクプレビュー用の `public/og.png` は `public/scenes/profile.webp` から生成しています。絵を差し替えたら再生成してください。
-
-```bash
-node scripts/cards/render-og-image.mjs
-```
+リンクプレビュー用の `public/og.png` は、`scripts/cards/render-og-image.mjs` で `public/scenes/profile.webp` から生成しています。
 
 ## SEO まわり
 
