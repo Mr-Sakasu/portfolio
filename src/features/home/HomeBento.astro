@@ -7,7 +7,7 @@ import Timeline from '../../components/shared/Timeline.astro';
 import SkillStack from '../../components/shared/SkillStack.astro';
 import { siteAppearance } from '../../config/appearance';
 import { selectPlaylists, sortTracks, trackArtist } from '../playlist/select';
-import { projectData } from '../../data/projects';
+import { projectClipEmbedSrc, projectClipWatchUrl, projectData } from '../../data/projects';
 import profileImage from '../../assets/sakasu.jpg';
 import erProjectImage from '../../assets/er.png';
 
@@ -267,17 +267,37 @@ const schools = [
         </div>
 
         <div class="home-project-grid">
-            {projects.map((project, projectIndex) => (
-                <a
-                    href={project.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class={`home-project-card group ${projectIndex === 0 ? 'home-project-card--feature md:col-span-7' : projectIndex === 1 ? 'md:col-span-5' : 'md:col-span-4'}`}
+            {projects.map((project, projectIndex) => {
+                // A card with a YouTube clip holds two links, so it cannot be one
+                // <a>: its title link stretches over the card, and the clip, laid
+                // on top, links to the video.
+                const Card = project.youtube ? 'div' : 'a';
+                const cardLink = project.youtube ? {} : { href: project.link, target: '_blank', rel: 'noopener noreferrer' };
+                const Media = project.youtube ? 'a' : 'div';
+                const mediaLink = project.youtube
+                    ? { href: projectClipWatchUrl(project.youtube), target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${project.youtube.title} (YouTube)` }
+                    : {};
+                return (
+                <Card
+                    {...cardLink}
+                    class={`home-project-card group ${project.youtube ? 'home-project-card--split ' : ''}${projectIndex === 0 ? 'home-project-card--feature md:col-span-7' : projectIndex === 1 ? 'md:col-span-5' : 'md:col-span-4'}`}
                     data-reveal
                     style={`--reveal-delay: ${(projectIndex % 3) * 80}ms;`}
                 >
-                    <div class="home-project-card__media">
-                        {project.video ? (
+                    <Media {...mediaLink} class={project.youtube ? 'home-project-card__media home-project-card__media--clip' : 'home-project-card__media'}>
+                        {project.youtube ? (
+                            <>
+                                <iframe
+                                    data-src={projectClipEmbedSrc(project.youtube)}
+                                    data-project-video
+                                    title={project.youtube.title}
+                                    allow="autoplay; encrypted-media"
+                                    referrerpolicy="strict-origin-when-cross-origin"
+                                    tabindex="-1"
+                                ></iframe>
+                                <span class="home-project-card__demo" aria-hidden="true">YouTube ↗</span>
+                            </>
+                        ) : project.video ? (
                             <>
                                 <video
                                     muted
@@ -314,10 +334,14 @@ const schools = [
                                 class="h-full w-full object-cover"
                             />
                         )}
-                    </div>
+                    </Media>
                     <div class="home-project-card__body">
                         <div class="flex items-start justify-between gap-4">
-                            <h3>{project.title}</h3>
+                            <h3>
+                                {project.youtube ? (
+                                    <a href={project.link} target="_blank" rel="noopener noreferrer" class="home-project-card__link">{project.title}</a>
+                                ) : project.title}
+                            </h3>
                         </div>
                         <p>{project.desc}</p>
                         <div class="mt-5 flex flex-wrap gap-1.5">
@@ -326,8 +350,9 @@ const schools = [
                             ))}
                         </div>
                     </div>
-                </a>
-            ))}
+                </Card>
+                );
+            })}
         </div>
     </section>
 
@@ -969,6 +994,40 @@ const schools = [
 
     .home-project-card--feature .home-project-card__media {
         height: 15rem;
+    }
+
+    /* A card with a clip: the title's link covers the card, and the clip's own link sits above it. */
+    .home-project-card--split:hover {
+        border-color: var(--site-card-border-hover);
+    }
+
+    .home-project-card__link {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .home-project-card__link::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    /* The 16:9 player covers the box like object-fit would, and lets clicks through to the clip's link. */
+    .home-project-card__media--clip {
+        display: block;
+        z-index: 1;
+        container-type: size;
+    }
+
+    .home-project-card__media--clip iframe {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100cqw, 177.78cqh);
+        height: max(100cqh, 56.25cqw);
+        transform: translate(-50%, -50%);
+        border: 0;
+        pointer-events: none;
     }
 
     .home-project-card__demo {

@@ -33,7 +33,24 @@ const initProjectVideos = () => {
   const videos = Array.from(document.querySelectorAll('[data-project-video]'));
   if (!videos.length) return;
 
+  // A YouTube embed takes play and pause as messages; its URL turns that on
+  // (enablejsapi) and already asks it to start muted the first time it loads.
+  const tellYoutube = (iframe, func) => {
+    iframe.contentWindow?.postMessage(
+      JSON.stringify({ event: 'command', func, args: [] }),
+      'https://www.youtube-nocookie.com',
+    );
+  };
+
   const playVideo = (video) => {
+    if (video instanceof HTMLIFrameElement) {
+      if (!video.hasAttribute('src') && video.dataset.src) {
+        video.src = video.dataset.src;
+      } else {
+        tellYoutube(video, 'playVideo');
+      }
+      return;
+    }
     if (!(video instanceof HTMLVideoElement)) return;
     if (!video.src && video.dataset.src) {
       video.src = video.dataset.src;
@@ -45,14 +62,21 @@ const initProjectVideos = () => {
     });
   };
 
+  const pauseVideo = (video) => {
+    if (video instanceof HTMLIFrameElement) {
+      if (video.hasAttribute('src')) tellYoutube(video, 'pauseVideo');
+    } else if (video instanceof HTMLVideoElement) {
+      video.pause();
+    }
+  };
+
   if ('IntersectionObserver' in window) {
     const observer = homeWindow.__projectVideoObserver ?? new IntersectionObserver((entries) => {
       for (const entry of entries) {
-        if (!(entry.target instanceof HTMLVideoElement)) continue;
         if (entry.isIntersecting) {
           playVideo(entry.target);
         } else {
-          entry.target.pause();
+          pauseVideo(entry.target);
         }
       }
     }, { rootMargin: '200px 0px', threshold: 0.2 });

@@ -4,9 +4,37 @@ export interface Project {
     image: string;
     video?: string;
     poster?: string;
+    /**
+     * A YouTube recording the project's card plays in place of its image,
+     * muted, from `start` seconds. Embedded so it plays right there instead
+     * of sending phones off to the YouTube app.
+     */
+    youtube?: { id: string; start?: number; title: string };
     link: string;
     tags: string[];
 }
+
+/**
+ * The embed a card shows for `Project.youtube`: muted, because browsers only
+ * start a video on their own without sound; no controls, because the card is
+ * a link; and the JS API on, so home-client.js can pause it off-screen.
+ */
+export const projectClipEmbedSrc = ({ id, start = 0 }: NonNullable<Project['youtube']>) =>
+    `https://www.youtube-nocookie.com/embed/${id}?${new URLSearchParams({
+        start: String(start),
+        autoplay: '1',
+        mute: '1',
+        controls: '0',
+        disablekb: '1',
+        playsinline: '1',
+        rel: '0',
+        iv_load_policy: '3',
+        enablejsapi: '1',
+    })}`;
+
+/** Where clicking a card's clip goes: the video on YouTube, from the same moment. */
+export const projectClipWatchUrl = ({ id, start = 0 }: NonNullable<Project['youtube']>) =>
+    `https://www.youtube.com/watch?v=${id}${start ? `&t=${start}s` : ''}`;
 
 export const projectSlugs = [
     'nhk-student-robocon',
@@ -23,6 +51,7 @@ export const projectData: Record<string, Project[]> = {
             title: "NHK Student Robocon",
             desc: "Runner-up at NHK Student Robocon. Designed control program for ER injection mechanism, etc.",
             image: "/er.png",
+            youtube: { id: "hSWufAEh3zQ", start: 18131, title: "NHK Student Robocon 2023 semifinal: TUAT vs UTokyo" },
             link: "https://www.tuat.ac.jp/NEWS/activity/20230713_01.html",
             tags: ["C++", "ROS", "Embedded", "Robotics", "Python"]
         },
@@ -71,6 +100,7 @@ export const projectData: Record<string, Project[]> = {
             title: "NHK 学生机器人大赛",
             desc: "NHK 学生机器人大赛亚军。负责 ER 发射机构的控制程序设计等。",
             image: "/er.png",
+            youtube: { id: "hSWufAEh3zQ", start: 18131, title: "NHK 学生机器人大赛 2023 半决赛：东京农工大学 vs 东京大学" },
             link: "https://www.tuat.ac.jp/NEWS/activity/20230713_01.html",
             tags: ["C++", "ROS", "嵌入式", "机器人", "Python"]
         },
@@ -119,6 +149,7 @@ export const projectData: Record<string, Project[]> = {
             title: "NHK学生ロボコン",
             desc: "NHK学生ロボコン 準優勝。ER射出機構の制御プログラム設計など",
             image: "/er.png",
+            youtube: { id: "hSWufAEh3zQ", start: 18131, title: "NHK学生ロボコン2023 準決勝 東京農工大学 vs 東京大学" },
             link: "https://www.tuat.ac.jp/NEWS/activity/20230713_01.html",
             tags: ["C++", "ROS", "組み込み", "Robotics", "Python"]
         },
