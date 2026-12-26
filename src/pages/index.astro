@@ -36,10 +36,11 @@ import { siteAppearance, paletteDetails } from '../config/appearance';
       let played = false;
       try {
         played = sessionStorage.getItem(introStorageKey) === '1';
-        sessionStorage.setItem(introStorageKey, '1');
+        // The New Year sunrise belongs to the home page, so leave it unplayed.
+        if (siteAppearance.background !== 'newyear') sessionStorage.setItem(introStorageKey, '1');
       } catch { /* Continue without session storage. */ }
       const stillMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      setTimeout(() => location.replace(`/${language}/`), played || stillMotion || !siteAppearance.intro || siteAppearance.background === 'none' ? 0 : 1100);
+      setTimeout(() => location.replace(`/${language}/`), played || stillMotion || !siteAppearance.intro || siteAppearance.background === 'none' || siteAppearance.background === 'newyear' ? 0 : 1100);
     </script>
   </body>
 </html>

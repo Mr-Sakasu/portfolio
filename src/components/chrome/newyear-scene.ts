@@ -3,15 +3,14 @@ import { startCanvasScene, type SceneOptions } from './canvas-scene';
 /** Plum petals and gold leaf drifting over a band of 青海波 waves. */
 type Drift = { x: number; y: number; depth: number; phase: number; kind: 'red' | 'white' | 'gold' };
 
-const INTRO_DURATION = 2600;
 const EDGE = 16;
 const TAU = Math.PI * 2;
 
 export function startNewYearScene(canvas: HTMLCanvasElement, options: SceneOptions = {}) {
-  return startCanvasScene(canvas, options, INTRO_DURATION, (ctx) => createNewYearScene(ctx, options.intro));
+  return startCanvasScene(canvas, options, 0, createNewYearScene);
 }
 
-function createNewYearScene(ctx: CanvasRenderingContext2D, intro = false) {
+function createNewYearScene(ctx: CanvasRenderingContext2D) {
   let width = 0;
   let height = 0;
   let drifts: Drift[] = [];
@@ -38,7 +37,7 @@ function createNewYearScene(ctx: CanvasRenderingContext2D, intro = false) {
     // The focus layout asks for quiet: half the petals, fewer still on a phone.
     const area = document.documentElement.dataset.homeLayout === 'focus' ? 36000 : 17000;
     const count = Math.min(90, Math.max(area > 17000 ? 12 : 30, Math.round(width * height / area)));
-    drifts = Array.from({ length: intro ? Math.ceil(count * 1.2) : count }, () => makeDrift(true));
+    drifts = Array.from({ length: count }, () => makeDrift(true));
   }
 
   function drawWaves(light: boolean) {
@@ -71,52 +70,19 @@ function createNewYearScene(ctx: CanvasRenderingContext2D, intro = false) {
     }
   }
 
-  /** 初日の出: a flat vermilion sun climbs through bands of gold 霞 mist.
-   *  Never rays: a red disc with rays reads as the Rising Sun flag. */
-  function drawSunrise(elapsed: number, light: boolean, fade: number) {
-    const rise = 1 - (1 - Math.min(1, elapsed / 1500)) ** 3;
-    const radius = Math.min(width, height) * 0.2;
-    const x = width / 2;
-    const y = height + radius - rise * (height * 0.5 + radius);
-    ctx.globalAlpha = fade * 0.94;
-    ctx.fillStyle = '#d9382f';
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, TAU);
-    ctx.fill();
-    ctx.strokeStyle = '#ecc678';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(x, y, radius + 9, 0, TAU);
-    ctx.stroke();
-
-    const bar = radius * 0.17;
-    const drift = (elapsed / INTRO_DURATION - 0.5) * radius * 0.5;
-    ctx.fillStyle = light ? '#e6bd6a' : '#dcb060';
-    for (const [dx, dy, length, way] of [
-      [-0.75, 0.12, 1.7, 1], [-1.15, 0.29, 1.5, 1], [0.6, 0.46, 1.9, -1], [0.95, 0.63, 1.3, -1], [-0.5, 0.8, 1.4, 1],
-    ]) {
-      ctx.globalAlpha = fade * rise * 0.9;
-      ctx.beginPath();
-      ctx.roundRect(x + dx * radius - (length * radius) / 2 + drift * way, y + dy * radius, length * radius, bar, bar / 2);
-      ctx.fill();
-    }
-  }
-
   function draw(elapsed: number, delta: number, light: boolean) {
-    const fade = intro ? Math.max(0, Math.min(1, elapsed / 250, (INTRO_DURATION - elapsed) / 800)) : 1;
     ctx.save();
-    if (intro) drawSunrise(elapsed, light, fade);
-    else drawWaves(light);
+    drawWaves(light);
 
     for (let i = 0; i < drifts.length; i += 1) {
       let drift = drifts[i];
-      drift.y += (11 + drift.depth * 26) * delta * (intro ? 2.4 : 1);
+      drift.y += (11 + drift.depth * 26) * delta;
       drift.x += (5 + Math.sin(drift.phase + elapsed * 0.0009) * 18) * delta;
       if (drift.x > width + EDGE) drift.x = -EDGE;
       if (drift.y > height + EDGE) drift = drifts[i] = makeDrift(false);
 
       const turn = drift.phase + elapsed * (0.0008 + drift.depth * 0.0007);
-      ctx.globalAlpha = (0.42 + drift.depth * 0.5) * fade;
+      ctx.globalAlpha = 0.42 + drift.depth * 0.5;
       ctx.save();
       ctx.translate(drift.x, drift.y);
       ctx.rotate(turn);

@@ -6,6 +6,10 @@
   #site-intro { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
   #site-intro-canvas { display: block; width: 100%; height: 100%; }
   html:not(.intro-active) #site-intro { display: none; }
+  /* The sunrise opens on darkness, from the first paint. Should its script
+     never run, the cover lifts by itself. */
+  html[data-background='newyear'] #site-intro { background: #080a14; animation: intro-failsafe 400ms 9s forwards; }
+  @keyframes intro-failsafe { to { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { #site-intro { display: none; } }
 </style>
 
@@ -26,6 +30,15 @@
     if (!(canvas instanceof HTMLCanvasElement)) { finish(); return; }
     cleanup = startBackground(canvas, siteAppearance.background, { intro: true, onFinish: finish });
   }
+  // Nobody has to sit through it: any key, press or scroll lifts the cover.
+  let skipping = false;
+  function skip() {
+    if (!cleanup || skipping) return;
+    skipping = true;
+    document.getElementById('site-intro')?.animate({ opacity: 0 }, { duration: 350, fill: 'forwards' })
+      .finished.finally(() => { finish(); skipping = false; });
+  }
+  for (const type of ['pointerdown', 'keydown', 'wheel', 'touchmove']) window.addEventListener(type, skip, { passive: true });
   document.addEventListener('astro:before-swap', finish);
   document.addEventListener('astro:page-load', initIntro);
   window.addEventListener('pagehide', finish);

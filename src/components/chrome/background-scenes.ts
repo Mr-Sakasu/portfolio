@@ -1,5 +1,6 @@
 import { startAutumnScene } from './autumn-scene';
 import { startNewYearScene } from './newyear-scene';
+import { startSunriseIntro } from './newyear-sunrise';
 import { startSnowScene } from './snow-scene';
 import type { SceneOptions } from './canvas-scene';
 import { createFireworksScene } from './fireworks-scene.js';
@@ -56,5 +57,6 @@ const scenes = { newyear: startNewYearScene, snow: startSnowScene, autumn: start
 export function startBackground(canvas: HTMLCanvasElement, name: SiteAppearance['background'], options: SceneOptions = {}) {
   canvas.dataset.background = name;
   if (name === 'none') { options.onFinish?.(); return () => {}; }
+  if (name === 'newyear' && options.intro) return startSunriseIntro(canvas, options);
   return scenes[name](canvas, options);
 }
