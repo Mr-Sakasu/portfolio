@@ -51,7 +51,7 @@ export const siteAppearance: SiteAppearance = {
 
 - Typing Game: `/videos/projects/type-game-demo.mp4`（音声なし軽量MP4、posterあり）
 - AI Commerce Agent: `/videos/projects/jd-global-demo.mp4`（音声なし軽量MP4、posterあり）
-- Competitive Programming: `/videos/projects/ahc033-cranes-demo.mp4`（AHC033 に提出したコードのクレーン操作を、問題のルールどおりにシミュレーションして描画した音声なしMP4、posterあり）
+- Competitive Programming: `/videos/projects/ahc033-cranes-demo.mp4`（AHC033 の seed 0 を、5台のクレーンが同時に動く81ターンの手順で解いて描画した音声なしMP4、posterあり。手順はデモ用に求め直したもので、コンテストの提出コードの再生ではありません。`scripts/cranes/` の `solve.cpp` が手順を求め、`check.py` がルールを検証し、`render-demo.mjs` が描画します）
 - NHK Student Robocon: 学生ロボコン2023 の配信から、準決勝 東京大学戦の場面を YouTube 埋め込みで自動再生
 
 ## 技術スタック
