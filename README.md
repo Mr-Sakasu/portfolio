@@ -33,7 +33,7 @@ export const siteAppearance: SiteAppearance = {
 ## 主な機能
 
 - **多言語ページ**: English, Chinese, Japanese の 3 言語に対応
-- **ローポリのアバター**: 眼鏡のキャラクターが動き、押すとひとこと自己紹介。見た目は `src/features/home/poly-avatar.ts` の `LOOK`、台詞は `src/data/avatar-lines.ts`
+- **ローポリのアバター**: 眼鏡をかけたロボットが動き、押すとひとこと自己紹介。見た目は `src/features/home/poly-avatar.ts` の `LOOK`、台詞は `src/data/avatar-lines.ts`
 - **Timeline**: 研究、資格、コンテスト、ロボコンなどの活動履歴を、使用技術のタグ付きで表示
 - **Skill Stack**: 使用技術と関連ツールを、ドラッグで回せる 3D リングに並べて表示（JS なしでは通常のグリッド）
 - **Star Watch**: 東京の夜空を Canvas で描画し、天体位置や観測条件を確認

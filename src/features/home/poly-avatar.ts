@@ -1,18 +1,20 @@
-// The low-poly portrait: a flat-shaded head and shoulders, drawn with a small
+// The low-poly portrait: a small robot in glasses, flat-shaded and drawn with a small
 // z-buffered rasteriser so the page needs no 3D library for one character.
 
 type Vec = [number, number, number];
 type Rgb = [number, number, number];
-type Part = 'body' | 'head' | 'eye' | 'blink' | 'happy' | 'smile' | 'mouth';
+type Part = 'body' | 'head' | 'eye' | 'blink' | 'happy' | 'smile' | 'mouth' | 'lamp';
 type Face = { points: Vec[]; color: Rgb; part: Part; alpha: number; flat: boolean };
 export type Outfit = 'kimono' | 'hoodie';
 
 /** Change the character here. */
 const LOOK = {
-  skin: '#ffd9bd',
-  hair: '#6b4a3c',
-  glasses: '#b9803a',
-  iris: '#3a2723',
+  shell: '#f4f1ea',
+  joint: '#8c93a3',
+  screen: '#1b2233',
+  led: '#7ff0e4',
+  accent: '#d8433c',
+  glasses: '#e9b54e',
   kimono: { cloth: '#28344f', collar: '#fbf1df', trim: '#c9363a' },
   hoodie: { cloth: '#3f6286', collar: '#6d93b8', trim: '#f3eee4' },
 };
@@ -30,18 +32,20 @@ function normalize(v: Vec): Vec {
   return [v[0] / length, v[1] / length, v[2] / length];
 }
 
-/** Head cross-sections, chin to crown: height, half width, half depth, shift. */
+/** Head cross-sections, bottom to top: height, half width, half depth. */
 const HEAD = [
-  [-0.88, 0.34, 0.34, 0.12], [-0.74, 0.64, 0.62, 0.08], [-0.42, 0.92, 0.87, 0.03], [0.05, 1.0, 0.95, 0],
-  [0.48, 0.95, 0.94, -0.02], [0.84, 0.7, 0.74, -0.04], [1.06, 0.3, 0.34, -0.05],
+  [-0.82, 0.6, 0.5], [-0.68, 0.9, 0.74], [-0.1, 1.0, 0.82], [0.5, 0.98, 0.81], [0.74, 0.86, 0.7], [0.85, 0.56, 0.44],
 ];
 
-function headAt(y: number) {
-  const top = HEAD.length - 1;
-  let i = 0;
-  while (i < top - 1 && y > HEAD[i + 1][0]) i += 1;
-  const t = Math.max(0, Math.min(1, (y - HEAD[i][0]) / (HEAD[i + 1][0] - HEAD[i][0])));
-  return [1, 2, 3].map(k => HEAD[i][k] + (HEAD[i + 1][k] - HEAD[i][k]) * t);
+/** A smooth look from one pose to the next, then a hold, like a servo. */
+function servo(t: number, seconds: number, seed: number) {
+  const pose = (n: number) => {
+    const v = Math.sin(n * 12.9898 + seed) * 43758.5453;
+    return (v - Math.floor(v)) * 2 - 1;
+  };
+  const step = Math.floor(t / seconds);
+  const f = Math.min(1, (t / seconds - step) * 4.5);
+  return pose(step) + (pose(step + 1) - pose(step)) * f * f * (3 - 2 * f);
 }
 
 function buildModel(outfit: Outfit) {
@@ -80,87 +84,88 @@ function buildModel(outfit: Outfit) {
     add(part, color, [at(a, -1, -depth), at(b, -1, -depth), at(b, -1, depth), at(a, -1, depth)]);
   };
 
-  // Face.
-  skin('head', LOOK.skin, HEAD.map(([y, rx, rz, dz]) => ring(y, rx, rz, dz)));
-  add('head', LOOK.skin, ring(-0.88, 0.34, 0.34, 0.12));
-  const oval = (cx: number, cy: number, rx: number, ry: number, z: number): Vec[] =>
-    Array.from({ length: 10 }, (_, i) => [cx + Math.sin((i / 10) * TAU) * rx, cy + Math.cos((i / 10) * TAU) * ry, z]);
+  const squared = (v: number) => Math.sign(v) * Math.abs(v) ** 0.55;
+  /** A rounded rectangle facing the viewer; the power of 1 gives an oval. */
+  const panel = (cx: number, cy: number, rx: number, ry: number, z: number, square = false, sides = 20): Vec[] =>
+    Array.from({ length: sides }, (_, i) => {
+      const a = ((i + 0.5) / sides) * TAU;
+      const [x, y] = [Math.sin(a), Math.cos(a)];
+      return [cx + (square ? squared(x) : x) * rx, cy + (square ? squared(y) : y) * ry, z];
+    });
   /** A curve of short bars: `bow` above zero arches, below zero smiles. */
   const curve = (part: Part, color: string, cx: number, cy: number, half: number, bow: number, z: number, w: number) => {
     const at = (t: number): Vec => [cx + t * half, cy + (1 - t * t) * bow, z];
     for (let i = 0; i < 4; i += 1) bar(part, color, at(i / 2 - 1), at((i + 1) / 2 - 1), w, 0.01);
   };
-  add('head', '#f3b698', [[-0.045, -0.3, 0.955], [0.045, -0.3, 0.955], [0, -0.35, 1.0]]);
-  for (const s of [-1, 1]) {
-    const ear: Vec[] = [[s * 0.95, 0.08, 0.02], [s * 1.13, 0.05, -0.08], [s * 1.1, -0.2, -0.08], [s * 0.93, -0.28, 0.04]];
-    add('head', LOOK.skin, ear);
-    // Eyes: big and dark with two lights, closed to a line, or arched in a laugh.
-    const x = s * 0.4;
-    add('eye', LOOK.iris, oval(x, -0.1, 0.115, 0.175, 0.94), 1, true);
-    add('eye', '#8a5a44', oval(x, -0.18, 0.075, 0.07, 0.948), 1, true);
-    add('eye', '#ffffff', oval(x - 0.035, -0.02, 0.046, 0.058, 0.956), 1, true);
-    add('eye', '#ffffff', oval(x + 0.045, -0.17, 0.022, 0.026, 0.956), 1, true);
-    curve('blink', LOOK.iris, x, -0.1, 0.13, -0.05, 0.95, 0.022);
-    curve('happy', LOOK.iris, x, -0.16, 0.14, 0.13, 0.95, 0.028);
-    curve('head', LOOK.hair, x + s * 0.02, 0.3, 0.12, 0.045, 0.96, 0.022);
-    add('head', '#ff9d8c', oval(s * 0.6, -0.4, 0.13, 0.075, 0.87), 0.6, true);
-  }
-  curve('smile', '#a5524b', 0, -0.47, 0.12, -0.075, 0.95, 0.02);
-  add('mouth', '#a23c41', [[-0.15, 0, 0.945], [0, 0.015, 0.955], [0.15, 0, 0.945], [0.11, -0.14, 0.93], [0, -0.2, 0.93], [-0.11, -0.14, 0.93]], 1, true);
-  add('mouth', '#ff9a90', [[-0.08, -0.12, 0.95], [0.08, -0.12, 0.95], [0.05, -0.17, 0.95], [-0.05, -0.17, 0.95]], 1, true);
+  const wall = (color: string, front: Vec[], back: Vec[]) => front.forEach((p, i) => {
+    const j = (i + 1) % front.length;
+    add('head', color, [p, front[j], back[j], back[i]]);
+  });
 
-  // Glasses: two thin round frames, a bridge and temples running to the ears.
+  // Shell: a rounded box with the corners cut into facets.
+  const shell = HEAD.map(([y, rx, rz]) => ring(y, 1, 1, 0).map(([x, , z]): Vec => [squared(x) * rx, y, squared(z) * rz]));
+  skin('head', LOOK.shell, shell);
+  add('head', LOOK.shell, shell[0]);
+  add('head', LOOK.shell, shell[shell.length - 1]);
+  // The face is a screen set in a raised bezel.
+  wall('#cfd0d2', panel(0, -0.06, 0.84, 0.56, 0.87, true), panel(0, -0.06, 0.84, 0.56, 0.5, true));
+  add('head', '#dcdcdb', panel(0, -0.06, 0.84, 0.56, 0.87, true));
+  add('head', LOOK.screen, panel(0, -0.06, 0.77, 0.49, 0.88, true), 1, true);
+  add('head', '#ffffff', [[-0.6, 0.38, 0.885], [-0.34, 0.38, 0.885], [-0.62, 0.06, 0.885], [-0.72, 0.16, 0.885]], 0.09, true);
+
   for (const s of [-1, 1]) {
-    const cx = s * 0.41;
-    const frame: Vec[] = Array.from({ length: 16 }, (_, i) => {
-      const a = ((i + 0.5) / 16) * TAU;
-      return [cx + Math.sin(a) * 0.3, -0.1 + Math.cos(a) * 0.29, 1.08];
+    const x = s * 0.36;
+    // LED eyes: lit blocks, a line for a blink, arches for a laugh.
+    add('eye', LOOK.led, panel(x, 0.02, 0.095, 0.165, 0.89, true, 12), 1, true);
+    add('eye', '#e9fffc', panel(x - 0.03, 0.1, 0.034, 0.045, 0.9, true, 8), 1, true);
+    bar('blink', LOOK.led, [x - 0.11, 0.0, 0.89], [x + 0.11, 0.0, 0.89], 0.024, 0.005);
+    curve('happy', LOOK.led, x, -0.05, 0.13, 0.14, 0.89, 0.032);
+    add('head', '#ff7f86', panel(s * 0.6, -0.27, 0.075, 0.035, 0.89, true, 12), 0.75, true);
+
+    // Ear caps, turned on the side axis.
+    const disc = (radius: number, at: number): Vec[] => Array.from({ length: 10 }, (_, i) => {
+      const a = ((i + 0.5) / 10) * TAU;
+      return [s * at, -0.04 + Math.cos(a) * radius, Math.sin(a) * radius];
     });
-    frame.forEach((p, i) => bar('head', LOOK.glasses, p, frame[(i + 1) % frame.length], 0.021, 0.02));
-    add('head', '#ffffff', frame, 0.1, true);
-    add('head', '#ffffff', [[cx - 0.2, 0.05, 1.09], [cx - 0.13, 0.11, 1.09], [cx - 0.2, -0.13, 1.09], [cx - 0.24, -0.1, 1.09]], 0.5, true);
-    const [x0, x1] = [s * 0.71, s * 1.04];
-    add('head', LOOK.glasses, [[x0, -0.05, 1.08], [x1, -0.03, 0.05], [x1, -0.075, 0.05], [x0, -0.095, 1.08]]);
+    wall(LOOK.accent, disc(0.29, 1.13), disc(0.32, 0.9));
+    add('head', LOOK.accent, disc(0.29, 1.13));
+    wall(LOOK.shell, disc(0.14, 1.19), disc(0.16, 1.1));
+    add('head', LOOK.shell, disc(0.14, 1.19));
   }
-  curve('head', LOOK.glasses, 0, -0.08, 0.115, 0.035, 1.08, 0.02);
+  curve('smile', LOOK.led, 0, -0.32, 0.11, -0.06, 0.89, 0.022);
+  // Talking turns the mouth into a level meter.
+  [0.05, 0.09, 0.13, 0.09, 0.05].forEach((h, i) => {
+    const x = (i - 2) * 0.075;
+    add('mouth', LOOK.led, [[x - 0.024, h, 0.89], [x + 0.024, h, 0.89], [x + 0.024, -h, 0.89], [x - 0.024, -h, 0.89]], 1, true);
+  });
 
-  // Hair: a shell over the skull, long at the nape, open at the face.
-  const hairRings = Array.from({ length: 6 }, (_, level) => Array.from({ length: SEGMENTS }, (_, i): Vec => {
-    const a = ((i + 0.5) / SEGMENTS) * TAU;
-    const front = Math.cos(a);
-    const low = front > 0.6 ? 0.6 : front > 0.1 ? 0.16 : front > -0.35 ? -0.3 : -0.55;
-    const y = low + (1.04 - low) * (level / 5);
-    const [rx, rz, dz] = headAt(y);
-    const puff = 1.15 + (i % 2 ? 0.07 : 0) * (level < 5 ? 1 : 0);
-    return [Math.sin(a) * rx * puff, y + level * 0.028, front * rz * puff + dz];
+  // Glasses: two round frames standing off the screen, hooked on the ear caps.
+  for (const s of [-1, 1]) {
+    const frame = panel(s * 0.37, 0.02, 0.29, 0.28, 1.04, false, 16);
+    frame.forEach((p, i) => bar('head', LOOK.glasses, p, frame[(i + 1) % frame.length], 0.03, 0.025));
+    add('head', '#ffffff', frame, 0.07, true);
+    const [x0, x1] = [s * 0.66, s * 1.05];
+    add('head', LOOK.glasses, [[x0, 0.07, 1.04], [x1, 0.05, 0.2], [x1, -0.01, 0.2], [x0, 0.01, 1.04]]);
+  }
+  curve('head', LOOK.glasses, 0, 0.04, 0.09, 0.03, 1.04, 0.028);
+
+  // Antenna with a lamp, and a coloured seam over the crown.
+  bar('head', LOOK.joint, [0, 0.84, 0], [0, 1.2, 0], 0.035);
+  skin('head', LOOK.joint, [ring(0.84, 0.2, 0.2, 0), ring(0.93, 0.13, 0.13, 0)]);
+  add('head', LOOK.joint, ring(0.93, 0.13, 0.13, 0));
+  const bulb = (part: Part, color: string, radius: number) => skin(part, color, [-1, -0.5, 0.5, 1].map((k) => {
+    const around = Math.sqrt(1 - k * k) * radius;
+    return ring(1.28 + k * radius, around, around, 0);
   }));
-  skin('head', LOOK.hair, hairRings);
-  const crown: Vec = [0.08, 1.34, -0.06];
-  hairRings[5].forEach((p, i) => add('head', LOOK.hair, [p, hairRings[5][(i + 1) % SEGMENTS], crown]));
-  // Soft locks swept across from a side parting, and one that will not lie flat.
-  const front = (x: number, lift: number) => Math.sqrt(Math.max(0.04, 1 - (x / 1.14) ** 2)) * 1.08 + lift;
-  for (const [x0, x1, tx, ty] of [
-    [-1.0, -0.6, -1.02, 0.0], [-0.84, -0.22, -0.92, 0.2], [-0.5, 0.2, -0.62, 0.33],
-    [-0.1, 0.46, -0.2, 0.42], [0.3, 0.8, 0.86, 0.3], [0.6, 1.0, 1.03, 0.02],
-  ]) {
-    const mid = (x0 + x1) / 2;
-    const [a, b, c, t, up]: Vec[] = [
-      [x0, 0.74, front(x0, -0.04)], [x1, 0.8, front(x1, -0.04)], [mid, 0.62, front(mid, 0.12)],
-      [tx, ty, front(tx, 0.02)], [mid * 0.75, 1.1, front(mid, -0.42)],
-    ];
-    add('head', LOOK.hair, [a, c, t]);
-    add('head', LOOK.hair, [c, b, t]);
-    add('head', LOOK.hair, [a, c, up]);
-    add('head', LOOK.hair, [c, b, up]);
-  }
-  for (const [x, tx, ty] of [[0.02, 0.34, 1.62], [-0.08, -0.2, 1.5]]) {
-    add('head', LOOK.hair, [[x - 0.1, 1.22, 0.02], [x + 0.12, 1.22, 0.02], [tx, ty, 0.0]]);
-    add('head', LOOK.hair, [[x, 1.22, 0.14], [x + 0.12, 1.22, -0.08], [tx, ty, 0.0]]);
-  }
+  bulb('head', LOOK.accent, 0.125);
+  bulb('lamp', '#ffd76a', 0.135);
 
   // Neck and shoulders.
   const cloth = LOOK[outfit];
-  skin('body', '#dfa684', [ring(-1.3, 0.3, 0.28, -0.04), ring(-0.7, 0.28, 0.26, -0.02)]);
+  for (let i = 0; i < 4; i += 1) {
+    const y = -1.22 + i * 0.12;
+    skin('body', i % 2 ? LOOK.joint : '#6c7385', [ring(y, 0.27, 0.25, -0.04), ring(y + 0.12, 0.27, 0.25, -0.04)]);
+  }
   skin('body', cloth.cloth, [ring(-2.7, 1.12, 0.74, -0.05), ring(-1.75, 0.98, 0.64, -0.08), ring(-1.34, 0.76, 0.52, -0.1), ring(-1.08, 0.38, 0.36, -0.1)]);
   if (outfit === 'kimono') {
     // Left over right, as it is worn; the reverse is for the dead.
@@ -174,7 +179,7 @@ function buildModel(outfit: Outfit) {
         ]);
       }
     };
-    add('body', '#e9b795', [[-0.28, -1.0, 0.3], [0.28, -1.0, 0.3], [0, -1.45, 0.6]]);
+    add('body', LOOK.shell, [[-0.28, -1.0, 0.3], [0.28, -1.0, 0.3], [0, -1.45, 0.6]]);
     lapel(cloth.collar, 0, 0.12, 0.05, 0.03);
     lapel(cloth.trim, 0.1, 0.17, 0.07, 0.03);
     lapel(cloth.cloth, 0.16, 0.34, 0.09, 0.03);
@@ -244,14 +249,15 @@ export function startPolyAvatar(canvas: HTMLCanvasElement, outfit: Outfit): Avat
     const talking = now < talkUntil;
     const since = (now - talkFrom) / 1000;
     const pop = !still && since < 0.7 ? Math.sin((since / 0.7) * Math.PI) : 0;
-    const yaw = -0.1 + Math.sin(t * 0.7) * 0.15 + look.x * 0.28;
-    const pitch = 0.03 + Math.sin(t * 1.1) * 0.035 + look.y * 0.2 + (talking && !still ? Math.sin(t * 9) * 0.045 : 0);
-    const roll = Math.sin(t * 0.53) * 0.04 + pop * 0.1;
+    const yaw = -0.12 + servo(t, 2.6, 1) * 0.24 + look.x * 0.3;
+    const pitch = 0.04 + servo(t, 3.4, 7) * 0.06 + look.y * 0.18 + (talking && !still ? Math.sin(t * 9) * 0.035 : 0);
+    const roll = servo(t, 4.1, 3) * 0.07 + pop * 0.1;
     const breathe = Math.sin(t * 1.7) * 0.022;
     const blink = !still && (t % 3.9 < 0.13 || (t + 0.4) % 11 < 0.13);
     const happy = talking && since < 1.1;
     const hidden: Record<string, boolean> = {
       eye: blink || happy, blink: !blink || happy, happy: !happy, smile: talking, mouth: !talking,
+      lamp: !(talking || (!still && t % 2.4 < 0.35)),
     };
     const mouth = talking ? (still ? 0.8 : 0.35 + Math.abs(Math.sin(t * 13)) * 0.85) : 0;
 
@@ -266,7 +272,7 @@ export function startPolyAvatar(canvas: HTMLCanvasElement, outfit: Outfit): Avat
         const [cp, sp] = body ? [1, 0] : [Math.cos(pitch), Math.sin(pitch)];
         const [cr, sr] = body ? [1, 0] : [Math.cos(roll), Math.sin(roll)];
         const world = face.points.map(([x, y, z]): Vec => {
-          if (face.part === 'mouth') y = -0.45 + y * mouth;
+          if (face.part === 'mouth') y = -0.35 + y * mouth;
           const px = x * cy + z * sy;
           const pz = z * cy - x * sy;
           // Nod and tilt from the neck, not from the middle of the head.
@@ -281,15 +287,13 @@ export function startPolyAvatar(canvas: HTMLCanvasElement, outfit: Outfit): Avat
           const v: Vec = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
           let n = normalize([u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]);
           if (n[2] < 0) n = [-n[0], -n[1], -n[2]];
-          shade = 0.84 + 0.24 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
+          shade = 0.72 + 0.34 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
         }
-        // Shadows keep their red, or skin turns grey under the chin.
-        const tint = [shade < 1 ? shade ** 0.35 : shade, shade, shade];
         const screen = world.map(([x, y, z]): Vec => {
           const scale = (SIZE * 0.275 * 7) / (7 - z);
           return [SIZE / 2 + x * scale, SIZE * 0.51 - y * scale, z];
         });
-        fill(screen, face.color.map((c, i) => Math.min(255, c * tint[i])) as Rgb, face.alpha);
+        fill(screen, face.color.map(c => Math.min(255, c * shade)) as Rgb, face.alpha);
       }
     }
     ctx.putImageData(image, 0, 0);
