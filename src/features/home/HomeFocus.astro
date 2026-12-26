@@ -1,6 +1,7 @@
 ---
 import { getUi, type Locale } from '../../i18n';
 import HeroName from './HeroName.astro';
+import ResearchArt from './ResearchArt.astro';
 import HolidayBackdrop from '../../components/chrome/HolidayBackdrop.astro';
 import NewYearBackdrop from '../../components/chrome/NewYearBackdrop.astro';
 import Timeline from '../../components/shared/Timeline.astro';
@@ -49,6 +50,7 @@ const interests = [
     <div class="themes">
       {copy.themes.map(theme => (
         <article>
+          <ResearchArt kind={theme.art} label={theme.alt} />
           <h3>{theme.title}</h3>
           <p>{theme.desc}</p>
           {theme.note && <a class="text-link" href={theme.note.href} target="_blank" rel="noopener">{theme.note.label} <span aria-hidden="true">↗</span></a>}
@@ -180,6 +182,7 @@ const interests = [
   .section > h2 { font-size: var(--title); font-weight: 600; line-height: 1.4; color: var(--site-accent); }
 
   .themes { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+  .themes h3 { margin-top: 16px; }
   .themes p { margin: 8px 0 12px; color: var(--site-subtle); }
   .themes .text-link { font-size: var(--small); }
 

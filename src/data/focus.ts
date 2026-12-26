@@ -10,7 +10,7 @@ interface FocusCopy {
   skills: string;
   interests: string;
   levels: Record<3 | 2 | 1, string>;
-  themes: { title: string; desc: string; note?: { label: string; href: string } }[];
+  themes: { art: 'optimization' | 'affective'; alt: string; title: string; desc: string; note?: { label: string; href: string } }[];
   sceneNote: string;
   starsNote: string;
   playlistNote: string;
@@ -31,8 +31,8 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     interests: '趣味と実験',
     levels: { 3: '得意', 2: '制作で使用', 1: '触れたことがある' },
     themes: [
-      { title: '数理最適化', desc: '卒業論文では、最適化アルゴリズムをC++とGurobiで実装しました。', note: { label: '学科内優秀卒業論文賞', href: thesisAward } },
-      { title: '感情コンピューティング', desc: '機械学習による感情認識アルゴリズムを、Pythonで実装しています。', note: { label: '日中ダブルディグリーに向けて研究中', href: doubleDegree } },
+      { art: 'optimization', alt: '制約を満たす領域の頂点をたどり、最適解に着くまでの図', title: '数理最適化', desc: '卒業論文では、最適化アルゴリズムをC++とGurobiで実装しました。', note: { label: '学科内優秀卒業論文賞', href: thesisAward } },
+      { art: 'affective', alt: '頭皮の電極で測った脳波から、快・不快と覚醒度の平面に感情を位置づける図', title: '感情コンピューティング', desc: '脳波（EEG）から感情を認識する機械学習アルゴリズムを、Pythonで実装しています。', note: { label: '日中ダブルディグリーに向けて研究中', href: doubleDegree } },
     ],
     sceneNote: 'ドット絵の風景',
     starsNote: '今夜の星空',
@@ -49,8 +49,8 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     interests: 'Interests',
     levels: { 3: 'Strongest', 2: 'Built with', 1: 'Familiar with' },
     themes: [
-      { title: 'Mathematical optimization', desc: 'My undergraduate thesis implemented optimization algorithms in C++ and Gurobi.', note: { label: 'Departmental Outstanding Graduation Thesis Award', href: thesisAward } },
-      { title: 'Affective computing', desc: 'I implement machine-learning emotion recognition algorithms in Python.', note: { label: 'Working toward a Japan–China double degree', href: doubleDegree } },
+      { art: 'optimization', alt: 'A path along the corners of a feasible region to the optimum', title: 'Mathematical optimization', desc: 'My undergraduate thesis implemented optimization algorithms in C++ and Gurobi.', note: { label: 'Departmental Outstanding Graduation Thesis Award', href: thesisAward } },
+      { art: 'affective', alt: 'EEG from scalp electrodes read as a point on the valence and arousal plane', title: 'Affective computing', desc: 'I implement machine-learning algorithms in Python that recognize emotion from EEG.', note: { label: 'Working toward a Japan–China double degree', href: doubleDegree } },
     ],
     sceneNote: 'Pixel-art landscapes',
     starsNote: "Tonight's sky",
@@ -67,8 +67,8 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     interests: '兴趣与实验',
     levels: { 3: '擅长', 2: '用于制作', 1: '接触过' },
     themes: [
-      { title: '数理优化', desc: '本科毕业论文中使用 C++ 与 Gurobi 实现了优化算法。', note: { label: '系内优秀毕业论文奖', href: thesisAward } },
-      { title: '情感计算', desc: '使用 Python 实现基于机器学习的情绪识别算法。', note: { label: '正在攻读中日双学位', href: doubleDegree } },
+      { art: 'optimization', alt: '沿可行域顶点走向最优解的示意图', title: '数理优化', desc: '本科毕业论文中使用 C++ 与 Gurobi 实现了优化算法。', note: { label: '系内优秀毕业论文奖', href: thesisAward } },
+      { art: 'affective', alt: '由头皮电极采集的脑电信号，将情绪定位到效价与唤醒度平面的示意图', title: '情感计算', desc: '使用 Python 实现基于脑电（EEG）的机器学习情绪识别算法。', note: { label: '正在攻读中日双学位', href: doubleDegree } },
     ],
     sceneNote: '像素风景',
     starsNote: '今晚的星空',
