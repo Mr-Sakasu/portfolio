@@ -31,7 +31,7 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     interests: '趣味と実験',
     levels: { 3: '得意', 2: '制作で使用', 1: '触れたことがある' },
     themes: [
-      { art: 'optimization', alt: '制約で切り出された凸多面体の頂点をたどり、最適解に着くまでの図', title: '数理最適化', desc: '卒業論文では、最適化アルゴリズムをC++とGurobiで実装しました。', note: { label: '学科内優秀卒業論文賞', href: thesisAward } },
+      { art: 'optimization', alt: '制約で切り出された凸多面体の頂点をたどり、最適解に着くまでの図', title: '最適化 × 協力ゲーム', desc: '卒業論文では、最適化アルゴリズムをC++とGurobiで実装しました。', note: { label: '学科内優秀卒業論文賞', href: thesisAward } },
       { art: 'affective', alt: '頭皮に並ぶ電極と、そこから読み取った脳波の図', title: '感情コンピューティング', desc: '脳波（EEG）から感情を認識する機械学習アルゴリズムを、Pythonで実装しています。', note: { label: '日中ダブルディグリーに向けて研究中', href: doubleDegree } },
     ],
     sceneNote: 'ドット絵の風景',
@@ -49,7 +49,7 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     interests: 'Interests',
     levels: { 3: 'Strongest', 2: 'Built with', 1: 'Familiar with' },
     themes: [
-      { art: 'optimization', alt: 'A path along the corners of a convex polytope to the optimum', title: 'Mathematical optimization', desc: 'My undergraduate thesis implemented optimization algorithms in C++ and Gurobi.', note: { label: 'Departmental Outstanding Graduation Thesis Award', href: thesisAward } },
+      { art: 'optimization', alt: 'A path along the corners of a convex polytope to the optimum', title: 'Optimization × cooperative games', desc: 'My undergraduate thesis implemented optimization algorithms in C++ and Gurobi.', note: { label: 'Departmental Outstanding Graduation Thesis Award', href: thesisAward } },
       { art: 'affective', alt: 'Electrodes on a scalp and the EEG they record', title: 'Affective computing', desc: 'I implement machine-learning algorithms in Python that recognize emotion from EEG.', note: { label: 'Working toward a Japan–China double degree', href: doubleDegree } },
     ],
     sceneNote: 'Pixel-art landscapes',
@@ -67,7 +67,7 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     interests: '兴趣与实验',
     levels: { 3: '擅长', 2: '用于制作', 1: '接触过' },
     themes: [
-      { art: 'optimization', alt: '沿凸多面体顶点走向最优解的示意图', title: '数理优化', desc: '本科毕业论文中使用 C++ 与 Gurobi 实现了优化算法。', note: { label: '系内优秀毕业论文奖', href: thesisAward } },
+      { art: 'optimization', alt: '沿凸多面体顶点走向最优解的示意图', title: '优化 × 合作博弈', desc: '本科毕业论文中使用 C++ 与 Gurobi 实现了优化算法。', note: { label: '系内优秀毕业论文奖', href: thesisAward } },
       { art: 'affective', alt: '头皮电极与其采集的脑电信号示意图', title: '情感计算', desc: '使用 Python 实现基于脑电（EEG）的机器学习情绪识别算法。', note: { label: '正在攻读中日双学位', href: doubleDegree } },
     ],
     sceneNote: '像素风景',
