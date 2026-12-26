@@ -1,10 +1,12 @@
 ---
 import HolidayBackdrop from './HolidayBackdrop.astro';
+import NewYearBackdrop from './NewYearBackdrop.astro';
 import { siteAppearance } from '../../config/appearance';
 ---
 
 <div id="site-background" aria-hidden="true">
   {siteAppearance.background === 'snow' && <HolidayBackdrop />}
+  {siteAppearance.background === 'newyear' && <NewYearBackdrop />}
   <canvas id="network-canvas"></canvas>
 </div>
 

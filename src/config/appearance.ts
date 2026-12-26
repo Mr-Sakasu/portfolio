@@ -1,19 +1,22 @@
 /** Change these independently, then rebuild. No browser preference overrides them. */
 export interface SiteAppearance {
   homeLayout: 'journal' | 'bento';
-  palette: 'winter' | 'autumn' | 'summer';
-  background: 'snow' | 'autumn' | 'fireworks' | 'none';
+  palette: 'newyear' | 'winter' | 'autumn' | 'summer';
+  background: 'newyear' | 'snow' | 'autumn' | 'fireworks' | 'none';
   intro: boolean;
 }
 
 export const siteAppearance: SiteAppearance = {
   homeLayout: 'journal',
-  palette: 'winter',
-  background: 'snow',
+  palette: 'newyear',
+  background: 'newyear',
   intro: true,
 };
 
 export const paletteDetails = {
+  newyear: {
+    color: '#1d1a26',
+  },
   winter: {
     color: '#202b46',
   },

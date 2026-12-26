@@ -1,0 +1,344 @@
+---
+interface Props {
+  placement?: 'background' | 'hero';
+}
+
+const { placement = 'background' } = Astro.props;
+---
+
+<div class:list={['newyear-backdrop', `newyear-backdrop--${placement}`]} aria-hidden="true">
+  {['left', 'right'].map(side => (
+    <div class:list={['shimenawa', `shimenawa--${side}`]}>
+      <span class="shimenawa-rope"></span>
+      {[0, 1, 2].map(i => <span class="shide" style={{ '--i': i }}></span>)}
+    </div>
+  ))}
+  {placement === 'background' && (
+    <>
+      <p class="greeting greeting--left" lang="ja">令和九年 元旦</p>
+      <p class="greeting greeting--right" lang="ja">謹賀新年</p>
+    </>
+  )}
+  <div class="newyear-corner newyear-corner--sheep">
+    <div class="dais"></div>
+    <img class="mochi" src="/scenes/newyear/kagami-mochi.png" alt="" width="48" height="56" />
+    <div class="sheep">
+      <img class="sheep-body" src="/scenes/newyear/sheep.png" alt="" width="48" height="46" />
+      <span class="sheep-say" lang="ja">めぇ〜</span>
+      <span class="sheep-say sheep-say--tap" lang="ja">あけおめぇ〜!</span>
+      <span class="sheep-burst">{[0, 1, 2, 3, 4, 5].map(i => <i style={{ '--i': i }}></i>)}</span>
+    </div>
+  </div>
+  <div class="newyear-corner newyear-corner--pine">
+    <div class="dais"></div>
+    <img class="kadomatsu" src="/scenes/newyear/kadomatsu.png" alt="" width="72" height="124" />
+    {[0, 1, 2].map(i => <span class="glint" style={{ '--i': i }}></span>)}
+  </div>
+</div>
+
+<style>
+  .newyear-backdrop {
+    --edge-offset: clamp(16px, (100vw - 1080px) / 14, 80px);
+    --ground: 5.5rem;
+    --pine-height: clamp(120px, 14vw, 200px);
+    --sheep-height: clamp(66px, (100vw - 1000px) / 4.6, 92px);
+    --mochi-height: clamp(60px, (100vw - 1060px) / 4.4, 90px);
+    --corner-glow: rgba(255, 190, 96, 0.24);
+    --dais-top: #c9363a;
+    --dais-side: #7f1f2a;
+    --gold: #e3b762;
+    --shide-paper: #fff9ec;
+    --shide-fold: #d9cbbb;
+    --greeting: #ecc678;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .newyear-backdrop--hero { display: none; }
+
+  :global(html[data-theme='light']) .newyear-backdrop {
+    --corner-glow: rgba(224, 142, 74, 0.2);
+    --gold: #c9963f;
+    --shide-paper: #fffefa;
+    --shide-fold: #b99c80;
+    --greeting: #a92b2d;
+  }
+
+  .newyear-corner {
+    position: absolute;
+    bottom: var(--ground);
+    width: var(--corner-width);
+    height: var(--pine-height);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    isolation: isolate;
+  }
+
+  .newyear-corner--sheep {
+    --corner-width: clamp(100px, (100vw - 1050px) / 2.3, 160px);
+    left: var(--edge-offset);
+  }
+
+  .newyear-corner--pine {
+    --corner-width: clamp(108px, 11vw, 158px);
+    right: var(--edge-offset);
+  }
+
+  .newyear-corner::before {
+    content: '';
+    position: absolute;
+    inset: -16% -36% -19%;
+    z-index: -2;
+    background: radial-gradient(ellipse 45% 36% at 50% 62%, var(--corner-glow), transparent);
+  }
+
+  .newyear-corner img { display: block; width: auto; max-width: none; image-rendering: pixelated; }
+  .kadomatsu { height: var(--pine-height); }
+
+  .mochi {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: var(--mochi-height);
+  }
+
+  .sheep {
+    /* One sprite pixel, so motion snaps to the pixel grid. */
+    --px: calc(var(--sheep-height) / 46);
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    height: var(--sheep-height);
+    aspect-ratio: 48 / 46;
+  }
+
+  .sheep-body {
+    height: 100%;
+    transform-origin: 50% 100%;
+    animation: sheep-hop 7.2s steps(1, end) infinite;
+  }
+
+  /* 毛氈 over a lacquered step, trimmed in gold. */
+  .dais {
+    position: absolute;
+    inset: auto -8% -14px;
+    height: 14px;
+    z-index: -1;
+    border-top: 3px solid var(--gold);
+    background: linear-gradient(to bottom, var(--dais-top) 55%, var(--dais-side) 55%);
+    box-shadow: 0 8px 14px -6px rgba(0, 0, 0, 0.4);
+  }
+
+  .shimenawa {
+    --drop: clamp(22px, 2.6vw, 38px);
+    position: absolute;
+    top: 7.4rem;
+    width: clamp(92px, 14vw, 200px);
+    height: clamp(9px, 1vw, 14px);
+    filter: drop-shadow(0 1px 1px rgba(92, 58, 34, 0.45));
+  }
+
+  .shimenawa--left { left: -8px; transform: rotate(-5deg); }
+  .shimenawa--right { right: -8px; transform: scaleX(-1) rotate(-5deg); }
+
+  .shimenawa-rope {
+    position: absolute;
+    inset: 0;
+    border-radius: 0 99px 99px 0;
+    background: repeating-linear-gradient(115deg, #f2d795 0 4px, #d2a657 4px 8px, #94692f 8px 10px);
+    /* Thick at the wall, tapering to the free end. */
+    clip-path: polygon(0 0, 100% 34%, 100% 66%, 0 100%);
+  }
+
+  /* A strip of paper folded into lightning. */
+  .shide {
+    position: absolute;
+    top: 68%;
+    left: calc(16% + var(--i) * 27%);
+    width: calc(var(--drop) * 0.62);
+    height: calc(var(--drop) * (1.12 - var(--i) * 0.12));
+    background: repeating-linear-gradient(to bottom, var(--shide-paper) 0 21%, var(--shide-fold) 21% 25%);
+    clip-path: polygon(28% 0, 62% 0, 62% 25%, 84% 25%, 84% 50%, 62% 50%, 62% 75%, 84% 75%, 100% 100%, 50% 100%, 50% 75%, 28% 75%, 28% 50%, 50% 50%, 50% 25%, 28% 25%);
+    transform-origin: 45% 0;
+    animation: shide-sway 5.4s calc(var(--i) * -1.4s) ease-in-out infinite;
+  }
+
+  .greeting {
+    position: absolute;
+    top: 11.5rem;
+    margin: 0;
+    writing-mode: vertical-rl;
+    font-family: 'Shippori Mincho', 'Yu Mincho', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+    font-weight: 600;
+    color: var(--greeting);
+    white-space: nowrap;
+  }
+
+  .greeting--right { right: calc(var(--edge-offset) + 2.6rem); font-size: 2.1rem; letter-spacing: 0.32em; }
+  .greeting--left { left: calc(var(--edge-offset) + 3.4rem); font-size: 1rem; letter-spacing: 0.4em; opacity: 0.85; }
+
+  .glint {
+    position: absolute;
+    left: calc(30% + var(--i) * 19%);
+    top: calc(8% + var(--i) * 17%);
+    width: 15px;
+    aspect-ratio: 1;
+    background:
+      linear-gradient(to right, transparent 44%, #fff2c4 44% 56%, transparent 56%),
+      linear-gradient(to bottom, transparent 44%, #fff2c4 44% 56%, transparent 56%);
+    mask: radial-gradient(circle, #000 18%, transparent 66%);
+    opacity: 0;
+    animation: glint 5.7s calc(var(--i) * 1.9s) ease-in-out infinite;
+  }
+
+  .sheep-say {
+    position: absolute;
+    bottom: 100%;
+    left: 30%;
+    padding: 2px 6px;
+    border: 2px solid #5a4449;
+    border-radius: 3px;
+    background: #fffaf0;
+    color: #b02a30;
+    font: 700 clamp(9px, 0.8vw, 12px) / 1.3 ui-monospace, 'Noto Sans JP', monospace;
+    white-space: nowrap;
+    opacity: 0;
+    transform-origin: 0 100%;
+    animation: sheep-bubble 7.2s ease-out infinite;
+  }
+
+  .sheep-say::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 8px;
+    border: 4px solid transparent;
+    border-top-color: #5a4449;
+  }
+
+  /* Tap reaction: one big hop, a greeting and a burst of gold and vermilion. */
+  .sheep-say--tap { animation: none; }
+  .sheep.is-tapped .sheep-body { animation: sheep-tap-hop 0.9s steps(1, end); }
+  .sheep.is-tapped .sheep-say:not(.sheep-say--tap) { animation: none; }
+  .sheep.is-tapped .sheep-say--tap { animation: sheep-tap-bubble 1.6s ease-out; }
+  .sheep-burst { position: absolute; left: 50%; top: 30%; }
+  .sheep-burst i {
+    --angle: calc(var(--i) * 60deg - 150deg);
+    position: absolute;
+    width: calc(var(--px) * 2);
+    aspect-ratio: 1;
+    background: #f7c948;
+    opacity: 0;
+  }
+  .sheep-burst i:nth-child(even) { background: #e0503f; }
+  .sheep.is-tapped .sheep-burst i { animation: sheep-tap-burst 0.8s ease-out; }
+
+  @keyframes sheep-hop {
+    0%, 54%, 100% { transform: translateY(0); }
+    56%, 66% { transform: translateY(calc(var(--px) * -3)); }
+    60%, 70% { transform: translateY(calc(var(--px) * -1)); }
+    63%, 73% { transform: translateY(0) scaleY(0.96); }
+    76% { transform: translateY(0); }
+  }
+
+  @keyframes sheep-bubble {
+    0%, 53% { opacity: 0; transform: translateY(4px) scale(0.8); }
+    57%, 80% { opacity: 1; transform: translateY(-4px) scale(1); }
+    88%, 100% { opacity: 0; transform: translateY(-10px) scale(1); }
+  }
+
+  @keyframes sheep-tap-hop {
+    0%, 100% { transform: translateY(0); }
+    10% { transform: translateY(0) scaleY(0.9); }
+    20% { transform: translateY(calc(var(--px) * -8)); }
+    35% { transform: translateY(calc(var(--px) * -10)); }
+    50% { transform: translateY(calc(var(--px) * -5)); }
+    62% { transform: translateY(0) scaleY(0.92); }
+    75% { transform: translateY(calc(var(--px) * -2)); }
+    88% { transform: translateY(0); }
+  }
+
+  @keyframes sheep-tap-bubble {
+    0% { opacity: 0; transform: translateY(6px) scale(0.6); }
+    12% { opacity: 1; transform: translateY(-6px) scale(1.12); }
+    22%, 75% { opacity: 1; transform: translateY(-6px) scale(1); }
+    100% { opacity: 0; transform: translateY(-14px) scale(1); }
+  }
+
+  @keyframes sheep-tap-burst {
+    0% { opacity: 1; transform: rotate(var(--angle)) translateX(0) scale(1); }
+    100% { opacity: 0; transform: rotate(var(--angle)) translateX(calc(var(--sheep-height) * 0.8)) scale(0.4); }
+  }
+
+  @keyframes shide-sway {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(6deg); }
+  }
+
+  @keyframes glint {
+    0%, 60%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+    72% { opacity: 1; transform: scale(1) rotate(45deg); }
+    84% { opacity: 0; transform: scale(0.4) rotate(90deg); }
+  }
+
+  /* The page column takes the room the vertical lettering needs. */
+  @media (max-width: 1359px) { .greeting { display: none; } }
+
+  @media (768px <= width < 1360px) {
+    .newyear-corner--sheep {
+      --corner-width: clamp(64px, (100vw - 1080px) / 2.6, 118px);
+      --sheep-height: clamp(48px, (100vw - 1080px) / 3.8, 70px);
+      --mochi-height: clamp(38px, (100vw - 1100px) / 3.8, 62px);
+      left: 7px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .newyear-backdrop--background { display: none; }
+
+    .newyear-backdrop--hero {
+      --edge-offset: clamp(3px, 1.4vw, 10px);
+      --ground: var(--holiday-hero-ground, 1.75rem);
+      --pine-height: clamp(78px, 26vw, 122px);
+      --sheep-height: clamp(46px, 14.5vw, 68px);
+      --mochi-height: clamp(42px, 13vw, 62px);
+      display: block;
+      inset-inline: calc(-1 * var(--holiday-hero-gutter, 0px));
+      z-index: -1;
+    }
+
+    .newyear-corner--sheep { --corner-width: clamp(76px, 25.5vw, 116px); }
+    .newyear-corner--pine { --corner-width: clamp(60px, 18vw, 90px); }
+    .dais { inset: auto -3% -9px; height: 9px; border-top-width: 2px; }
+    .shimenawa { top: 0.2rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shide, .glint, .sheep-body, .sheep-say, .sheep.is-tapped .sheep-body, .sheep.is-tapped .sheep-burst i { animation: none; }
+    .sheep.is-tapped .sheep-say--tap { animation: sheep-tap-bubble 1.6s steps(1, end); }
+  }
+</style>
+
+<script>
+  // The backdrop sits behind the page and ignores pointer events, so hit-test
+  // the sheep from a document listener and leave real controls their clicks.
+  const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="button"], [contenteditable]';
+  document.addEventListener('click', event => {
+    if ((event.target as Element | null)?.closest?.(INTERACTIVE)) return;
+    for (const sheep of document.querySelectorAll<HTMLElement>('.newyear-backdrop .sheep')) {
+      const box = sheep.getBoundingClientRect();
+      const pad = 6;
+      if (!box.width || event.clientX < box.left - pad || event.clientX > box.right + pad
+        || event.clientY < box.top - pad || event.clientY > box.bottom + pad) continue;
+      sheep.classList.remove('is-tapped');
+      void sheep.offsetWidth; // restart the reaction on repeated taps
+      sheep.classList.add('is-tapped');
+      clearTimeout(Number(sheep.dataset.tapTimer));
+      sheep.dataset.tapTimer = String(window.setTimeout(() => sheep.classList.remove('is-tapped'), 1700));
+      break;
+    }
+  });
+</script>

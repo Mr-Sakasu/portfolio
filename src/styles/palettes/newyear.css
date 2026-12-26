@@ -1,0 +1,73 @@
+/* 墨 and 朱 with gold leaf by night; 和紙 paper with vermilion ink by day. */
+html[data-palette='newyear'] {
+  --site-bg: #1d1a26;
+  --site-bg-glow:
+    radial-gradient(960px 660px at -6% -8%, rgba(190, 46, 52, 0.36), transparent 72%),
+    radial-gradient(900px 600px at 105% 0%, rgba(201, 146, 62, 0.22), transparent 70%),
+    radial-gradient(900px 560px at 82% 104%, rgba(150, 40, 56, 0.28), transparent 72%);
+  --site-text: #fbf4e6;
+  --site-muted: #c9bcb4;
+  --site-subtle: #e6dacb;
+  --site-accent: #ecc678;
+  --site-accent-rgb: 236, 198, 120;
+  --site-accent-deep: #a92d33;
+  --site-border: rgba(214, 178, 122, 0.3);
+  --site-surface: rgba(37, 31, 43, 0.76);
+  --site-surface-strong: rgba(31, 27, 38, 0.97);
+  --site-surface-soft: rgba(26, 23, 33, 0.78);
+  --site-header-bg: rgba(29, 25, 36, 0.88);
+  --site-card-bg: rgba(38, 32, 44, 0.86);
+  --site-card-border: rgba(226, 192, 132, 0.2);
+  --site-card-border-hover: rgba(236, 198, 120, 0.52);
+  --site-card-shadow: 0 12px 32px -20px rgba(8, 5, 12, 0.82);
+  --site-card-shadow-hover: 0 20px 44px -22px rgba(214, 72, 60, 0.3);
+  --site-chip-bg: rgba(236, 198, 120, 0.08);
+  --site-caret: #e0503f;
+  --timeline-beam-core: #f3d088;
+  --timeline-beam-soft: rgba(224, 96, 72, 0.55);
+  --timeline-beam-glow: rgba(200, 58, 52, 0.36);
+}
+
+html[data-palette='newyear'][data-theme='light'] {
+  background-color: var(--site-bg);
+  --site-bg: #faf5ea;
+  --site-bg-glow:
+    radial-gradient(900px 620px at 94% -12%, rgba(214, 84, 66, 0.13), transparent 70%),
+    radial-gradient(780px 580px at -8% 92%, rgba(214, 170, 84, 0.18), transparent 70%);
+  --site-text: #2f2529;
+  --site-muted: #6d5a55;
+  --site-subtle: #574743;
+  --site-accent: #a92b2d;
+  --site-accent-rgb: 169, 43, 45;
+  --site-accent-deep: #a92b2d;
+  --site-border: rgba(158, 118, 72, 0.34);
+  --site-surface: rgba(255, 252, 244, 0.82);
+  --site-surface-strong: rgba(255, 252, 245, 0.97);
+  --site-surface-soft: rgba(244, 234, 214, 0.8);
+  --site-header-bg: rgba(253, 249, 240, 0.95);
+  --site-card-bg: rgba(255, 253, 247, 0.9);
+  --site-card-border: rgba(150, 104, 56, 0.22);
+  --site-card-border-hover: rgba(169, 43, 45, 0.45);
+  --site-card-shadow: 0 12px 32px -24px rgba(94, 52, 30, 0.28);
+  --site-card-shadow-hover: 0 20px 44px -24px rgba(169, 43, 45, 0.26);
+  --site-chip-bg: rgba(169, 43, 45, 0.055);
+  --site-caret: #a92b2d;
+  --timeline-beam-core: #b8392f;
+  --timeline-beam-soft: rgba(190, 128, 52, 0.5);
+  --timeline-beam-glow: rgba(184, 57, 47, 0.24);
+}
+
+@media (max-width: 767px) {
+  html[data-palette='newyear'][data-theme] {
+    --site-bg-glow: none;
+    --site-header-bg: var(--site-surface-strong);
+  }
+}
+
+html[data-palette='newyear'] input[type='range'] { accent-color: var(--site-accent); }
+html[data-palette='newyear'] .section-rule { background: linear-gradient(to right, var(--site-accent-deep), var(--site-accent)); }
+/* The footer lies over the waves, so its text carries its own ground. */
+html[data-palette='newyear'] .site-footer :is(a, p, span) {
+  color: var(--site-text);
+  text-shadow: 0 0 3px var(--site-bg), 0 0 6px var(--site-bg), 0 0 10px var(--site-bg);
+}
