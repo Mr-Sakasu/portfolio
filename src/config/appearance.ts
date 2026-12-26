@@ -1,13 +1,13 @@
 /** Change these independently, then rebuild. No browser preference overrides them. */
 export interface SiteAppearance {
-  homeLayout: 'journal' | 'bento';
+  homeLayout: 'focus' | 'journal' | 'bento';
   palette: 'newyear' | 'winter' | 'autumn' | 'summer';
   background: 'newyear' | 'snow' | 'autumn' | 'fireworks' | 'none';
   intro: boolean;
 }
 
 export const siteAppearance: SiteAppearance = {
-  homeLayout: 'journal',
+  homeLayout: 'focus',
   palette: 'newyear',
   background: 'newyear',
   intro: true,

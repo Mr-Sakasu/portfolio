@@ -35,7 +35,9 @@ function createNewYearScene(ctx: CanvasRenderingContext2D, intro = false) {
   function resize(nextWidth: number, nextHeight: number) {
     width = nextWidth;
     height = nextHeight;
-    const count = Math.min(90, Math.max(30, Math.round(width * height / 17000)));
+    // The focus layout asks for quiet: half the petals, fewer still on a phone.
+    const area = document.documentElement.dataset.homeLayout === 'focus' ? 36000 : 17000;
+    const count = Math.min(90, Math.max(area > 17000 ? 12 : 30, Math.round(width * height / area)));
     drifts = Array.from({ length: intro ? Math.ceil(count * 1.2) : count }, () => makeDrift(true));
   }
 

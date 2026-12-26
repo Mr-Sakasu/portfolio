@@ -3,11 +3,12 @@ import Layout from '../../layouts/Layout.astro';
 import { siteAppearance } from '../../config/appearance';
 import { getUi, type Locale } from '../../i18n';
 import HomeBento from './HomeBento.astro';
+import HomeFocus from './HomeFocus.astro';
 import HomeJournal from './HomeJournal.astro';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = getUi(lang);
-const layouts = { journal: HomeJournal, bento: HomeBento };
+const layouts = { focus: HomeFocus, journal: HomeJournal, bento: HomeBento };
 const Home = layouts[siteAppearance.homeLayout];
 ---
 <Layout title="Sakasu Portfolio" lang={lang} description={t['hero.subtitle']} wide>

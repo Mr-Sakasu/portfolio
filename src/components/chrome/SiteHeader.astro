@@ -1,6 +1,8 @@
 ---
 import { getUi, type Locale } from '../../i18n';
 import LanguagePicker from './LanguagePicker.astro';
+import { focusCopy } from '../../data/focus';
+import { siteAppearance } from '../../config/appearance';
 
 interface Props {
   lang: Locale;
@@ -9,6 +11,10 @@ interface Props {
 const { lang } = Astro.props;
 const t = getUi(lang);
 const isHomePage = Astro.url.pathname === `/${lang}/`;
+/* The focus layout lights a link only for the page it opens, not for the two
+   sections of the home page at once. */
+const isFocus = siteAppearance.homeLayout === 'focus';
+const litOnHome = isHomePage && !isFocus;
 const isPlaylistPage = Astro.url.pathname.includes('/playlist');
 const isScenesPage = Astro.url.pathname.includes('/scenes');
 /* The demos are pages of their own, but they are reached through the
@@ -18,12 +24,12 @@ const isPlaygroundPage = ['/playground', '/stars', '/bandit', '/hanoi', '/globe'
 const navBaseClass = 'shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors';
 ---
 
-<header class="site-header sticky top-0 z-40 w-full">
+<header class:list={['site-header', { 'site-header--focus': isFocus, 'site-header--home': isHomePage }, 'sticky top-0 z-40 w-full']}>
   {/* The bar keeps its own width rather than borrowing the article's. The
       links, the brand and the controls do not fit inside a reading column, and
       sharing one pushed the controls clean off the side of the screen. */}
   <div class="box-border w-full max-w-6xl mx-auto px-4 py-3 md:px-6 md:py-3.5">
-    <div class="flex flex-col gap-3">
+    <div class="site-header-bar flex flex-col gap-3">
       {/* The row wraps: at 360px the brand and the three controls do not fit
           side by side, and without this the controls ran off the right edge
           and gave the whole page a horizontal scroll. */}
@@ -58,17 +64,17 @@ const navBaseClass = 'shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1
           onto a second rather than being clipped with the scrollbar hidden. */}
       <nav aria-label="Top navigation" class="w-full min-w-0">
         <div class="site-nav-scroll flex items-center gap-1.5 overflow-x-auto pb-1 md:flex-wrap md:justify-center md:overflow-visible md:pb-0">
-          <a href={`/${lang}/#work`} class={`${navBaseClass} ${isHomePage ? 'site-nav-active' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/[0.06]'}`}>
+          <a href={`/${lang}/#work`} class={`${navBaseClass} ${litOnHome ? 'site-nav-active' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/[0.06]'}`}>
             {t['nav.work']}
+          </a>
+          <a href={`/${lang}/#timeline`} class={`${navBaseClass} ${litOnHome ? 'site-nav-active' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/[0.06]'}`}>
+            {isFocus ? focusCopy[lang].career : t['nav.timeline']}
           </a>
           <a href={`/${lang}/scenes/`} class={`${navBaseClass} ${isScenesPage ? 'site-nav-active' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/[0.06]'}`}>
             {t['nav.scenes']}
           </a>
           <a href={`/${lang}/playlist/`} class={`${navBaseClass} ${isPlaylistPage ? 'site-nav-active' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/[0.06]'}`}>
             {t['nav.playlist']}
-          </a>
-          <a href={`/${lang}/#timeline`} class={`${navBaseClass} ${isHomePage ? 'site-nav-active' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/[0.06]'}`}>
-            {t['nav.timeline']}
           </a>
           <a href={`/${lang}/playground/`} class={`${navBaseClass} ${isPlaygroundPage ? 'site-nav-active' : 'border-transparent text-gray-400 hover:text-white hover:bg-white/[0.06]'}`}>
             {t['nav.playground']}
@@ -84,6 +90,18 @@ const navBaseClass = 'shrink-0 whitespace-nowrap rounded-full border px-3.5 py-1
     border-color: var(--site-card-border-hover);
     background: rgba(var(--site-accent-rgb), 0.1);
     color: var(--site-accent);
+  }
+
+  /* Focus: brand, links and controls share one row wherever they fit. */
+  @media (min-width: 1080px) {
+    .site-header--focus .site-header-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+    .site-header--focus .site-header-row { display: contents; }
+    .site-header--focus nav { grid-column: 2; grid-row: 1; }
+    .site-header--focus .site-header-controls { grid-column: 3; }
+  }
+  /* On a phone the home page gives the whole screen to its content. */
+  @media (max-width: 767px) {
+    .site-header--focus.site-header--home { position: relative; }
   }
 
   .site-nav-scroll {

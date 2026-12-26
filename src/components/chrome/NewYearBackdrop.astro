@@ -284,6 +284,9 @@ const { placement = 'background' } = Astro.props;
     84% { opacity: 0; transform: scale(0.4) rotate(90deg); }
   }
 
+  /* The focus layout keeps one ornament a side. */
+  :global(html[data-home-layout='focus']) :is(.shimenawa, .greeting--left, .mochi) { display: none; }
+
   /* The page column takes the room the vertical lettering needs. */
   @media (max-width: 1359px) { .greeting { display: none; } }
 

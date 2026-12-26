@@ -12,18 +12,18 @@
 
 ```ts
 export const siteAppearance: SiteAppearance = {
-  homeLayout: 'journal', // 'journal': 余白と区切り線 / 'bento': カードのグリッド
+  homeLayout: 'focus',   // 'focus': 研究と代表作を先に見せる / 'journal': 余白と区切り線 / 'bento': カードのグリッド
   palette: 'newyear',    // 'newyear': 墨・朱・金 / 'winter': 藍・淡い青 / 'autumn': 茶・琥珀 / 'summer': 青・水色
   background: 'newyear', // 'newyear': 青海波・梅・金箔 / 'snow': 雪 / 'autumn': 紅葉・銀杏 / 'fireworks': 花火 / 'none': 静止背景
   intro: true,          // 初回演出。background が none の場合は実行しない
 };
 ```
 
-正月版は `journal / newyear / newyear` です。富士山のプレビューは初日の出になり、鷹と茄子を添えて「一富士二鷹三茄子」を描きます。左右には鏡餅・干支のひつじ・門松を飾ります。`NewYearBackdrop.astro` の年号と干支は 2027 年（令和九年・未）のものです。
+正月版は `focus / newyear / newyear` です。富士山のプレビューは初日の出になり、鷹と茄子を添えて「一富士二鷹三茄子」を描きます。左右には鏡餅・干支のひつじ・門松を飾ります。`NewYearBackdrop.astro` の年号と干支は 2027 年（令和九年・未）のものです。
 
 クリスマスの冬版は `journal / winter / snow` です。冬の配色では富士山のプレビューも雪景色になります。秋版は `journal / autumn / autumn`、夏版は `bento / summer / fireworks` です。
 
-- レイアウト: `src/features/home/HomeJournal.astro` / `HomeBento.astro`。制作物・曲・スキル・活動履歴は共通のデータを参照します。
+- レイアウト: `src/features/home/HomeFocus.astro` / `HomeJournal.astro` / `HomeBento.astro`。制作物・曲・スキル・活動履歴は共通のデータを参照します。
 - 配色: `src/styles/tokens.css`（秋の基本色）、`src/styles/palettes/`（正月・冬・夏）、`src/styles/seasonal-ui.css`（秋の操作部品）。写真・ロゴ・天体やグラフのデータ色は保持します。
 - 背景: `src/components/chrome/background-scenes.ts` の登録表から選択。レイアウトへの依存はありません。
 - 正月のドット絵: `scripts/scenes/render-newyear-sprites.mjs` が `public/scenes/newyear/` に書き出したものです。
