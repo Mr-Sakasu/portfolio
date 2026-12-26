@@ -7,7 +7,6 @@ interface FocusCopy {
   selected: string;
   others: string;
   career: string;
-  showAll: string;
   skills: string;
   interests: string;
   levels: Record<3 | 2 | 1, string>;
@@ -28,7 +27,6 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     selected: 'プロジェクト',
     others: 'そのほか',
     career: '経歴',
-    showAll: 'すべての経歴を見る',
     skills: 'スキル',
     interests: '趣味と実験',
     levels: { 3: '得意', 2: '制作で使用', 1: '触れたことがある' },
@@ -47,7 +45,6 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     selected: 'Projects',
     others: 'More projects',
     career: 'Experience',
-    showAll: 'Show everything',
     skills: 'Skills',
     interests: 'Interests',
     levels: { 3: 'Strongest', 2: 'Built with', 1: 'Familiar with' },
@@ -66,7 +63,6 @@ export const focusCopy: Record<Locale, FocusCopy> = {
     selected: '项目',
     others: '其他项目',
     career: '经历',
-    showAll: '查看全部经历',
     skills: '技能',
     interests: '兴趣与实验',
     levels: { 3: '擅长', 2: '用于制作', 1: '接触过' },
