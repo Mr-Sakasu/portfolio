@@ -2,7 +2,6 @@
 import { Image } from 'astro:assets';
 import { getUi, type Locale } from '../../i18n';
 import HeroName from './HeroName.astro';
-import PolyAvatar from './PolyAvatar.astro';
 import HolidayBackdrop from '../../components/chrome/HolidayBackdrop.astro';
 import NewYearBackdrop from '../../components/chrome/NewYearBackdrop.astro';
 import Timeline from '../../components/shared/Timeline.astro';
@@ -37,7 +36,6 @@ const experiments = [
       </div>
     </div>
     <aside class="journal-profile" aria-label={t['home.profile.alt']}>
-      <PolyAvatar lang={lang} />
       <div class="journal-schools">
         <img src="/logos/schools/tuat-brand.png" alt="Tokyo University of Agriculture and Technology" width="32" height="32" />
         <img src="/logos/schools/science-tokyo.svg" alt="Institute of Science Tokyo" width="32" height="32" />
@@ -278,8 +276,8 @@ const experiments = [
     .journal-hero h1 { margin: 0.25rem 0 0.65rem; font-size: clamp(2.35rem, 14vw, 3.5rem); }
     .journal-hero__bio { max-width: 32ch; margin-inline: auto; line-height: 1.45; text-wrap: balance; }
     .journal-hero__links { justify-content: center; row-gap: 0.35rem; margin-top: 0.65rem; }
-    .journal-profile { display: grid; justify-items: center; gap: 0.5rem; }
-    .journal-profile { --avatar-size: 116px; }
+    /* Room for the seasonal ornaments standing either side of the logos. */
+    .journal-profile { display: grid; justify-items: center; gap: 0.5rem; margin-top: 2.25rem; }
     .journal-schools { margin: 0; gap: 0.75rem; }
     .journal-schools img { width: 32px; height: 32px; }
     .journal-landscape__view { margin-inline: -1rem; }

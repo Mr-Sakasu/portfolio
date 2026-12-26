@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import HeroName from './HeroName.astro';
-import PolyAvatar from './PolyAvatar.astro';
 import { getUi, type Locale } from '../../i18n';
 import HolidayBackdrop from '../../components/chrome/HolidayBackdrop.astro';
 import NewYearBackdrop from '../../components/chrome/NewYearBackdrop.astro';
@@ -45,9 +44,6 @@ const schools = [
                     </div>
 
                     <div class="home-profile-identity flex flex-col gap-6 sm:flex-row sm:items-end">
-                        <span class="home-avatar-ring self-start shrink-0">
-                            <PolyAvatar lang={lang} />
-                        </span>
                         <div class="min-w-0">
                             <h1 class="home-name font-extrabold leading-[0.96] text-white">
                                 <HeroName name={t['hero.title']} />
@@ -569,14 +565,6 @@ const schools = [
         height: 0.42rem;
         border-radius: 50%;
         background: #5eead4;
-        box-shadow: none;
-    }
-
-    .home-avatar-ring {
-        display: inline-flex;
-        padding: 2px;
-        border-radius: 50%;
-        background: var(--site-accent);
         box-shadow: none;
     }
 
