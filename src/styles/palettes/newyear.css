@@ -1,10 +1,7 @@
 /* 墨 and 朱 with gold leaf by night; 和紙 paper with vermilion ink by day. */
 html[data-palette='newyear'] {
   --site-bg: #1d1a26;
-  --site-bg-glow:
-    radial-gradient(960px 660px at -6% -8%, rgba(190, 46, 52, 0.36), transparent 72%),
-    radial-gradient(900px 600px at 105% 0%, rgba(201, 146, 62, 0.22), transparent 70%),
-    radial-gradient(900px 560px at 82% 104%, rgba(150, 40, 56, 0.28), transparent 72%);
+  --site-bg-glow: none;
   --site-text: #fbf4e6;
   --site-muted: #c9bcb4;
   --site-subtle: #e6dacb;
@@ -31,9 +28,7 @@ html[data-palette='newyear'] {
 html[data-palette='newyear'][data-theme='light'] {
   background-color: var(--site-bg);
   --site-bg: #faf5ea;
-  --site-bg-glow:
-    radial-gradient(900px 620px at 94% -12%, rgba(214, 84, 66, 0.13), transparent 70%),
-    radial-gradient(780px 580px at -8% 92%, rgba(214, 170, 84, 0.18), transparent 70%);
+  --site-bg-glow: none;
   --site-text: #2f2529;
   --site-muted: #6d5a55;
   --site-subtle: #574743;
@@ -59,7 +54,6 @@ html[data-palette='newyear'][data-theme='light'] {
 
 @media (max-width: 767px) {
   html[data-palette='newyear'][data-theme] {
-    --site-bg-glow: none;
     --site-header-bg: var(--site-surface-strong);
   }
 }

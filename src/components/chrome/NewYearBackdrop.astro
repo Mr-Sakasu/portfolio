@@ -43,7 +43,6 @@ const { placement = 'background' } = Astro.props;
     --pine-height: clamp(120px, 14vw, 200px);
     --sheep-height: clamp(66px, (100vw - 1000px) / 4.6, 92px);
     --mochi-height: clamp(60px, (100vw - 1060px) / 4.4, 90px);
-    --corner-glow: rgba(255, 190, 96, 0.24);
     --dais-top: #c9363a;
     --dais-side: #7f1f2a;
     --gold: #e3b762;
@@ -59,7 +58,6 @@ const { placement = 'background' } = Astro.props;
   .newyear-backdrop--hero { display: none; }
 
   :global(html[data-theme='light']) .newyear-backdrop {
-    --corner-glow: rgba(224, 142, 74, 0.2);
     --gold: #c9963f;
     --shide-paper: #fffefa;
     --shide-fold: #b99c80;
@@ -85,14 +83,6 @@ const { placement = 'background' } = Astro.props;
   .newyear-corner--pine {
     --corner-width: clamp(108px, 11vw, 158px);
     right: var(--edge-offset);
-  }
-
-  .newyear-corner::before {
-    content: '';
-    position: absolute;
-    inset: -16% -36% -19%;
-    z-index: -2;
-    background: radial-gradient(ellipse 45% 36% at 50% 62%, var(--corner-glow), transparent);
   }
 
   .newyear-corner img { display: block; width: auto; max-width: none; image-rendering: pixelated; }

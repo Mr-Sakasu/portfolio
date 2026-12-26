@@ -150,13 +150,12 @@ const interests = [
     position: absolute;
     inset: -1.5rem;
     z-index: -1;
-    background: var(--site-surface);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    /* The page's own colour, so it only quiets the petals and waves behind the text. */
+    background: color-mix(in srgb, var(--site-bg) 88%, transparent);
     pointer-events: none;
   }
   @media (min-width: 768px) {
-    .focus::before { mask-image: linear-gradient(to right, transparent, black 4rem, black calc(100% - 4rem), transparent); }
+    .focus::before { background: var(--site-bg); mask-image: linear-gradient(to right, transparent, black 4rem, black calc(100% - 4rem), transparent); }
   }
   .focus a { transition: color 160ms ease; }
   .focus a:hover { color: var(--site-accent); }
