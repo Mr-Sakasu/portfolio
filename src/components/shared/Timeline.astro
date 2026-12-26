@@ -1,13 +1,19 @@
 ---
+import { getUi, type Locale } from '../../i18n';
 import { CURRENT_MONTH_TOKEN, timelineData } from '../../data/timeline';
 
 interface Props {
     lang: string;
     variant?: 'default' | 'journal';
+    /** How many entries stay in view; the older ones fold away. All, if left out. */
+    recent?: number;
 }
 
-const { lang, variant = 'default' } = Astro.props;
+const { lang, variant = 'default', recent } = Astro.props;
 const events = timelineData[lang] ?? timelineData.en;
+const t = getUi(lang as Locale);
+const older = recent === undefined ? [] : events.slice(recent);
+const groups = older.length ? [events.slice(0, recent), older] : [events];
 
 const nodeColors = {
     blue: '#93c5fd',
@@ -19,57 +25,73 @@ const nodeColors = {
 };
 ---
 
-<ol class:list={['timeline', { 'timeline--journal': variant === 'journal' }]} role="list">
-    {events.map(event => {
-        const isCurrent = event.date === CURRENT_MONTH_TOKEN;
+<div>
+{groups.map((group, index) => {
+    const list = (
+        <ol class:list={['timeline', { 'timeline--journal': variant === 'journal', 'timeline--continues': older.length > 0 && index === 0, 'timeline--continued': index > 0 }]} role="list">
+            {group.map(event => {
+                const isCurrent = event.date === CURRENT_MONTH_TOKEN;
 
-        return (
-            <li class:list={['timeline-item', { 'timeline-item--current': isCurrent }]} style={{ '--node-color': nodeColors[event.color] }}>
-                <span class="timeline-branch" aria-hidden="true"></span>
-                <article class="timeline-entry" data-reveal>
-                    <header class="timeline-heading">
-                        <h3 class="timeline-title">
-                            {event.logo && (
-                                <img
-                                    src={event.logo.src}
-                                    alt={event.logo.alt}
-                                    loading="lazy"
-                                    decoding="async"
-                                    width="28"
-                                    height="28"
-                                    class="timeline-logo"
-                                />
+                return (
+                    <li class:list={['timeline-item', { 'timeline-item--current': isCurrent }]} style={{ '--node-color': nodeColors[event.color] }}>
+                        <span class="timeline-branch" aria-hidden="true"></span>
+                        <article class="timeline-entry" data-reveal={index === 0 ? '' : undefined}>
+                            <header class="timeline-heading">
+                                <h3 class="timeline-title">
+                                    {event.logo && (
+                                        <img
+                                            src={event.logo.src}
+                                            alt={event.logo.alt}
+                                            loading="lazy"
+                                            decoding="async"
+                                            width="28"
+                                            height="28"
+                                            class="timeline-logo"
+                                        />
+                                    )}
+                                    <span>{event.title}</span>
+                                </h3>
+                                {isCurrent ? (
+                                    <time class="timeline-date" data-current-month aria-label="Current month"></time>
+                                ) : (
+                                    <time class="timeline-date" datetime={event.date}>{event.date}</time>
+                                )}
+                            </header>
+
+                            <p class="timeline-description">
+                                {event.descHref ? (
+                                    <a href={event.descHref} target="_blank" rel="noopener">{event.desc}</a>
+                                ) : event.desc}
+                                {event.clip && (
+                                    <a class="timeline-clip" href={event.clip.href} target="_blank" rel="noopener">
+                                        <span class="timeline-clip-icon" aria-hidden="true">▶</span>{event.clip.label}
+                                    </a>
+                                )}
+                            </p>
+
+                            {event.tags && event.tags.length > 0 && (
+                                <ul class="timeline-tags" aria-label="Tags">
+                                    {event.tags.map(tag => <li class="timeline-tag">{tag}</li>)}
+                                </ul>
                             )}
-                            <span>{event.title}</span>
-                        </h3>
-                        {isCurrent ? (
-                            <time class="timeline-date" data-current-month aria-label="Current month"></time>
-                        ) : (
-                            <time class="timeline-date" datetime={event.date}>{event.date}</time>
-                        )}
-                    </header>
+                        </article>
+                    </li>
+                );
+            })}
+        </ol>
+    );
 
-                    <p class="timeline-description">
-                        {event.descHref ? (
-                            <a href={event.descHref} target="_blank" rel="noopener">{event.desc}</a>
-                        ) : event.desc}
-                        {event.clip && (
-                            <a class="timeline-clip" href={event.clip.href} target="_blank" rel="noopener">
-                                <span class="timeline-clip-icon" aria-hidden="true">▶</span>{event.clip.label}
-                            </a>
-                        )}
-                    </p>
-
-                    {event.tags && event.tags.length > 0 && (
-                        <ul class="timeline-tags" aria-label="Tags">
-                            {event.tags.map(tag => <li class="timeline-tag">{tag}</li>)}
-                        </ul>
-                    )}
-                </article>
-            </li>
-        );
-    })}
-</ol>
+    return index === 0 ? list : (
+        <details class="timeline-older">
+            <summary>
+                <span class="timeline-older-label timeline-older-label--show">{t['timeline.showOlder'].replace('{n}', String(group.length))}</span>
+                <span class="timeline-older-label timeline-older-label--hide">{t['timeline.hideOlder']}</span>
+            </summary>
+            {list}
+        </details>
+    );
+})}
+</div>
 
 <script>
     import { initTimeline } from './timeline-client';
@@ -78,11 +100,14 @@ const nodeColors = {
 </script>
 
 <style>
-    .timeline {
+    .timeline, .timeline-older {
         --rail-offset: 0.8rem;
         --rail-width: 2.75rem;
         --node-center: 1.6rem;
         --rail-color: var(--site-card-border-hover);
+    }
+
+    .timeline {
         margin: 0;
         padding: 0;
         list-style: none;
@@ -110,6 +135,57 @@ const nodeColors = {
     }
 
     .timeline-item:only-child::before { display: none; }
+
+    /* Split in two, the rail still runs unbroken through the fold. */
+    .timeline--continues .timeline-item:last-child::before { inset-block-end: 0; block-size: auto; }
+    .timeline--continued .timeline-item:first-child::before { inset-block-start: 0; }
+    .timeline--continues .timeline-item:last-child .timeline-entry { border-block-end: 1px solid var(--site-card-border); }
+
+    .timeline-older > summary {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-block-size: 3.2rem;
+        padding-inline: calc(var(--rail-width) + 1rem) 1rem;
+        color: var(--site-accent);
+        font-size: 0.94rem;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .timeline-older > summary::-webkit-details-marker { display: none; }
+    .timeline-older > summary:hover .timeline-older-label { text-decoration: underline; text-underline-offset: 0.2em; }
+    .timeline-older > summary:focus-visible { outline: 2px solid var(--site-accent); outline-offset: -2px; border-radius: 0.25rem; }
+
+    .timeline-older > summary::before {
+        content: '';
+        position: absolute;
+        inset-block: 0 50%;
+        inset-inline-start: var(--rail-offset);
+        border-inline-start: 1px dashed var(--rail-color);
+    }
+
+    .timeline-older[open] > summary::before { inset-block-end: 0; }
+
+    .timeline-older > summary::after {
+        content: '+';
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: var(--rail-offset);
+        display: grid;
+        place-items: center;
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        border: 1px solid var(--site-accent);
+        border-radius: 50%;
+        background: var(--site-bg);
+        font: 600 0.9rem/1 ui-monospace, monospace;
+        transform: translate(-50%, -50%);
+    }
+
+    .timeline-older[open] > summary::after { content: '−'; }
+    .timeline-older:not([open]) .timeline-older-label--hide,
+    .timeline-older[open] .timeline-older-label--show { display: none; }
 
     .timeline-branch {
         position: absolute;
@@ -239,13 +315,14 @@ const nodeColors = {
     }
 
     @media (max-width: 560px) {
-        .timeline {
+        .timeline, .timeline-older {
             --rail-offset: 0.52rem;
             --rail-width: 1.55rem;
             --node-center: 1.43rem;
         }
 
         .timeline-entry { padding: 0.75rem 0.55rem 0.9rem; }
+        .timeline-older > summary { padding-inline-start: calc(var(--rail-width) + 0.55rem); }
         .timeline-heading { flex-direction: column; gap: 0.12rem; }
         .timeline-title { font-size: 1rem; }
         .timeline-description { font-size: 0.9rem; }
