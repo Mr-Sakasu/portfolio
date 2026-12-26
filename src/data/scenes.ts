@@ -384,7 +384,7 @@ const newYearArt = (name: string) => `/scenes/newyear/${name}.png`;
 export const newYearFuji: ScenePixels = {
     sky: ['#2b2a5c', '#6a4078', '#bb5a74', '#f0946a', '#ffd596'],
     haze: { color: '#ffd9a0', y: 0.62, strength: 0.6 },
-    celestial: { kind: 'sun', x: 0.5, y: 0.25, r: 30, color: '#f2503c', glow: '#ffb865' },
+    celestial: { kind: 'sun', x: 0.5, y: 0.25, r: 24, color: '#ffd9a3', glow: '#f7a878' },
     clouds: { count: 6, color: '#ffd3b0', shade: '#c87484', y: 0.3, spread: 0.2 },
     layers: [
         { kind: 'hills', y: 0.69, amp: 0.07, color: '#b98a9c', haze: 0.5 },
