@@ -12,16 +12,24 @@ const sites = [
   ...innerSites,
 ].map(([x, y]) => ({ x: headX + x * headR, y: headY + y * headR }));
 
-// Traces repeat exactly every PERIOD units, so scrolling one period loops cleanly.
+// The channels as a graph: a faint mesh joins neighbouring sites.
+type Edge = [number, number];
+const pairs = (nodes: number[]): Edge[] => nodes.flatMap((a, i) => nodes.slice(i + 1).map((b): Edge => [a, b]));
+const mesh = pairs(sites.map((_, i) => i)).filter(([a, b]) => Math.hypot(sites[a].x - sites[b].x, sites[a].y - sites[b].y) < headR * 0.53);
+const edgePath = (edges: Edge[]) => edges.map(([a, b]) => `M${sites[a].x.toFixed(1)} ${sites[a].y.toFixed(1)}L${sites[b].x.toFixed(1)} ${sites[b].y.toFixed(1)}`).join('');
+
+// One trace per EEG band, slow to fast. Each repeats exactly every PERIOD
+// units, so scrolling one period loops cleanly.
 const PERIOD = 132;
-const traces = [[4, 17, 0.4], [3, 14, 2.1], [6, 20, 1.2], [4, 13, 3.7], [3, 18, 5.0]].map(([slow, fast, phase], row) => {
-  const y0 = 42 + row * 26;
-  const samples = Array.from({ length: PERIOD * 2 + 1 }, (_, x) => {
-    const t = (x / PERIOD) * Math.PI * 2;
-    const swell = 0.6 + 0.4 * Math.sin(t + phase);
-    return `${x} ${(y0 + Math.sin(t * slow + phase) * 3.2 + Math.sin(t * fast + phase * 2) * 5.4 * swell + Math.sin(t * 31 + phase) * 1.1).toFixed(1)}`;
+const bands = ([['δ', 3, 8, 0.4], ['θ', 7, 6.5, 2.1], ['α', 12, 7, 1.2], ['β', 21, 4.5, 3.7], ['γ', 34, 3.2, 5.0]] as const).map(([name, cycles, size, phase], row) => {
+  const y0 = 38 + row * 26;
+  const samples = Array.from({ length: PERIOD * 4 + 1 }, (_, i) => {
+    const t = (i / 2 / PERIOD) * Math.PI * 2;
+    const swell = 0.65 + 0.35 * Math.sin(t * 2 + phase);
+    const wave = Math.sin(t * cycles + phase) * size * swell + Math.sin(t * (cycles + 2) + phase * 2) * size * 0.3 + Math.sin(t * 29 + phase) * 0.5;
+    return `${i / 2} ${(y0 + wave).toFixed(1)}`;
   });
-  return `M${samples.join('L')}`;
+  return { name, y0, d: `M${samples.join('L')}` };
 });
 // Which sites light up while each feeling is being read.
 const moods = [
@@ -35,9 +43,11 @@ const moods = [
       <path class="mesh" d={`M${headX - 8} ${headY - headR + 1}L${headX} ${headY - headR - 9}L${headX + 8} ${headY - headR + 1}`} />
       <path class="mesh" d={`M${headX - headR} ${headY - 10}q-7 1 -6 10t6 10M${headX + headR} ${headY - 10}q7 1 6 10t-6 10`} />
       <circle class="head" cx={headX} cy={headY} r={headR} />
+      <path class="edges" d={edgePath(mesh)} />
       {sites.map(({ x, y }) => <circle class="site" cx={x} cy={y} r="3.6" />)}
       {moods.map(({ name, lit }) => (
         <g class={`mood ${name}`}>
+          <path class="edges-lit" d={edgePath(pairs(lit))} />
           {lit.map(index => (
             <>
               <circle class="site-glow" cx={sites[index].x} cy={sites[index].y} r="9" />
@@ -46,8 +56,9 @@ const moods = [
           ))}
         </g>
       ))}
-      <svg class="traces" x="166" y="0" width={PERIOD} height="180" viewBox={`0 0 ${PERIOD} 180`}>
-        <g>{traces.map(d => <path d={d} />)}</g>
+      {bands.map(({ name, y0 }) => <text class="band" x="170" y={y0 + 4}>{name}</text>)}
+      <svg class="traces" x="184" y="0" width="122" height="180" viewBox="0 0 122 180">
+        <g>{bands.map(({ d }) => <path d={d} />)}</g>
       </svg>
   </svg>
 )}
@@ -71,6 +82,9 @@ const moods = [
 
   .mesh { stroke: var(--site-subtle); stroke-width: 1.4; opacity: 0.75; }
   .head { fill: rgba(var(--site-accent-rgb), 0.08); stroke: var(--site-subtle); stroke-width: 1.6; }
+  .edges { stroke: var(--site-accent); stroke-width: 1; opacity: 0.38; }
+  .edges-lit { stroke: var(--site-caret); stroke-width: 1.6; stroke-dasharray: 7 4; animation: signal 1.1s linear infinite; }
+  .band { fill: var(--site-text); font-size: 13px; font-style: italic; font-family: Georgia, 'Times New Roman', serif; text-anchor: middle; }
   .site { fill: var(--site-bg); stroke: var(--site-accent); stroke-width: 1.2; }
   .site-lit { fill: var(--site-caret); }
   .site-glow { fill: var(--site-caret); opacity: 0.25; }
@@ -81,12 +95,13 @@ const moods = [
   .calm { animation-delay: -8s; }
   .low { animation-delay: -4s; }
 
+  @keyframes signal { to { stroke-dashoffset: -11; } }
   @keyframes scroll { to { transform: translateX(-132px); } }
   /* Each mood holds for a third of the loop and dissolves into the next. */
   @keyframes mood { 0%, 29% { opacity: 1; } 34%, 95% { opacity: 0; } 100% { opacity: 1; } }
 
   @media (prefers-reduced-motion: reduce) {
-    .mood, .traces g { animation: none; }
+    .mood, .edges-lit, .traces g { animation: none; }
     .joy { opacity: 1; }
   }
 </style>
