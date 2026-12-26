@@ -1,15 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import HeroName from './HeroName.astro';
+import PolyAvatar from './PolyAvatar.astro';
 import { getUi, type Locale } from '../../i18n';
 import HolidayBackdrop from '../../components/chrome/HolidayBackdrop.astro';
-import Timeline from '../../components/shared/Timeline.astro';
 import NewYearBackdrop from '../../components/chrome/NewYearBackdrop.astro';
+import Timeline from '../../components/shared/Timeline.astro';
 import SkillStack from '../../components/shared/SkillStack.astro';
 import { siteAppearance } from '../../config/appearance';
 import { selectPlaylists, sortTracks, trackArtist } from '../playlist/select';
 import { projectClipEmbedSrc, projectClipWatchUrl, projectData } from '../../data/projects';
-import profileImage from '../../assets/sakasu.jpg';
 import erProjectImage from '../../assets/er.png';
 
 interface Props {
@@ -46,17 +46,7 @@ const schools = [
 
                     <div class="home-profile-identity flex flex-col gap-6 sm:flex-row sm:items-end">
                         <span class="home-avatar-ring self-start shrink-0">
-                            <Image
-                                src={profileImage}
-                                alt={t['home.profile.alt']}
-                                format="webp"
-                                sizes="(max-width: 768px) 104px, 136px"
-                                widths={[104, 136, 208]}
-                                quality={76}
-                                loading="eager"
-                                fetchpriority="high"
-                                class="hero-avatar h-[104px] w-[104px] rounded-full border-4 object-cover md:h-[136px] md:w-[136px]"
-                            />
+                            <PolyAvatar lang={lang} />
                         </span>
                         <div class="min-w-0">
                             <h1 class="home-name font-extrabold leading-[0.96] text-white">
@@ -1224,11 +1214,6 @@ const schools = [
         .home-text-link:hover {
             transform: none;
         }
-    }
-
-    .hero-avatar {
-        border-color: var(--site-bg);
-        transition: border-color 180ms ease;
     }
 
     @keyframes project-video-progress {

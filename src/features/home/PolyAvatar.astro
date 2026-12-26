@@ -1,0 +1,124 @@
+---
+import { getUi, type Locale } from '../../i18n';
+import { avatarLines } from '../../data/avatar-lines';
+import { siteAppearance } from '../../config/appearance';
+interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = getUi(lang);
+const outfit = siteAppearance.background === 'newyear' ? 'kimono' : 'hoodie';
+---
+<div class="poly-avatar" data-poly-avatar data-outfit={outfit} data-lines={JSON.stringify(avatarLines(lang))}>
+  <button type="button" class="poly-avatar__button" aria-label={t['home.avatar.label']}>
+    <canvas width="320" height="320" aria-hidden="true"></canvas>
+  </button>
+  <p class="poly-avatar__bubble" role="status"></p>
+</div>
+
+<style>
+  .poly-avatar { position: relative; width: var(--avatar-size, 144px); height: var(--avatar-size, 144px); }
+  .poly-avatar__button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--site-card-border-hover);
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 38%, rgba(var(--site-accent-rgb), 0.34), rgba(var(--site-accent-rgb), 0.1) 70%);
+    box-shadow: inset 0 0 0 4px var(--site-bg);
+    cursor: pointer;
+    transition: transform 180ms ease, border-color 180ms ease;
+  }
+  .poly-avatar__button:hover { transform: scale(1.03); border-color: var(--site-accent); }
+  .poly-avatar__button:active { transform: scale(0.97); }
+  .poly-avatar__button:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 4px; }
+  .poly-avatar canvas { display: block; width: 100%; height: 100%; }
+
+  .poly-avatar__bubble {
+    position: absolute;
+    z-index: 5;
+    left: calc(100% + 14px);
+    top: 24%;
+    width: max-content;
+    max-width: 15rem;
+    margin: 0;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--site-accent);
+    border-radius: 0.9rem;
+    background: var(--site-surface-strong);
+    color: var(--site-text);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: left;
+    pointer-events: none;
+    visibility: hidden;
+    transform-origin: 0 60%;
+  }
+  .poly-avatar__bubble::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: calc(50% - 5px);
+    width: 10px;
+    height: 10px;
+    border: solid var(--site-accent);
+    border-width: 0 0 1px 1px;
+    background: inherit;
+    transform: rotate(45deg);
+  }
+  .poly-avatar.is-talking .poly-avatar__bubble { visibility: visible; animation: poly-bubble 340ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+  @keyframes poly-bubble { from { opacity: 0; transform: scale(0.5); } }
+
+  /* No room beside the portrait on a phone, so it speaks upward. */
+  @media (max-width: 767px) {
+    .poly-avatar__bubble {
+      left: 50%;
+      top: auto;
+      bottom: calc(100% + 10px);
+      max-width: min(17rem, 80vw);
+      translate: -50% 0;
+      transform-origin: 50% 100%;
+    }
+    .poly-avatar__bubble::before { left: calc(50% - 5px); top: auto; bottom: -6px; border-width: 0 1px 1px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .poly-avatar.is-talking .poly-avatar__bubble { animation: none; }
+    .poly-avatar__button { transition: none; }
+  }
+</style>
+
+<script>
+  import { startPolyAvatar, type Outfit } from './poly-avatar';
+
+  const SPEAK_MS = 2600;
+  let stops: (() => void)[] = [];
+  const stopAll = () => { stops.forEach(stop => stop()); stops = []; };
+
+  function initAvatars() {
+    stopAll();
+    stops = [...document.querySelectorAll<HTMLElement>('[data-poly-avatar]')].map(root => {
+      const button = root.querySelector('button')!;
+      const bubble = root.querySelector<HTMLElement>('.poly-avatar__bubble')!;
+      const lines: string[] = JSON.parse(root.dataset.lines ?? '[]');
+      const avatar = startPolyAvatar(root.querySelector('canvas')!, root.dataset.outfit as Outfit);
+      let next = 0;
+      let timer = 0;
+      const speak = () => {
+        bubble.textContent = lines[next % lines.length];
+        next += 1;
+        root.classList.remove('is-talking');
+        void root.offsetWidth; // pop again on repeated presses
+        root.classList.add('is-talking');
+        avatar.talk(SPEAK_MS * 0.6);
+        clearTimeout(timer);
+        timer = window.setTimeout(() => root.classList.remove('is-talking'), SPEAK_MS);
+      };
+      button.addEventListener('click', speak);
+      return () => { clearTimeout(timer); button.removeEventListener('click', speak); avatar.dispose(); };
+    });
+  }
+
+  document.addEventListener('astro:before-swap', stopAll);
+  document.addEventListener('astro:page-load', initAvatars);
+</script>
