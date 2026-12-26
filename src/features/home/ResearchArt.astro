@@ -3,20 +3,8 @@
 interface Props { kind: 'optimization' | 'affective'; label: string }
 const { kind, label } = Astro.props;
 
-// A feasible region, and the walk along its corners that a simplex solver
-// takes: the objective x - 0.9y (in screen units) improves at every step.
-const region = [[56, 150], [56, 88], [104, 44], [188, 34], [252, 68], [234, 150]];
-const inside = (x: number, y: number) => region.every(([ax, ay], i) => {
-  const [bx, by] = region[(i + 1) % region.length];
-  return (bx - ax) * (y - ay) - (by - ay) * (x - ax) >= 0;
-});
-const lattice = Array.from({ length: 13 * 7 }, (_, i) => ({ x: 28 + (i % 13) * 22, y: 24 + Math.floor(i / 13) * 22 }))
-  .map(point => ({ ...point, feasible: inside(point.x, point.y) }));
-const points = region.map(point => point.join(',')).join(' ');
-const walk = `M${region.slice(0, 5).map(point => point.join(' ')).join('L')}`;
-
 // EEG: the 19 scalp sites of the 10-20 system seen from above, nose up.
-const [headX, headY, headR] = [66, 92, 46];
+const [headX, headY, headR] = [84, 94, 60];
 const ringSites = Array.from({ length: 10 }, (_, i) => ({ angle: (i + 0.5) * 36, reach: 0.8 }));
 const innerSites = [[0, 0], [-0.4, 0], [0.4, 0], [0, -0.4], [0, 0.4], [-0.36, -0.42], [0.36, -0.42], [-0.36, 0.42], [0.36, 0.42]];
 const sites = [
@@ -25,13 +13,13 @@ const sites = [
 ].map(([x, y]) => ({ x: headX + x * headR, y: headY + y * headR }));
 
 // Traces repeat exactly every PERIOD units, so scrolling one period loops cleanly.
-const PERIOD = 80;
-const traces = [[3, 11, 0.4], [2, 9, 2.1], [4, 13, 1.2], [3, 8, 3.7], [2, 12, 5.0]].map(([slow, fast, phase], row) => {
-  const y0 = 48 + row * 21;
+const PERIOD = 132;
+const traces = [[4, 17, 0.4], [3, 14, 2.1], [6, 20, 1.2], [4, 13, 3.7], [3, 18, 5.0]].map(([slow, fast, phase], row) => {
+  const y0 = 42 + row * 26;
   const samples = Array.from({ length: PERIOD * 2 + 1 }, (_, x) => {
     const t = (x / PERIOD) * Math.PI * 2;
     const swell = 0.6 + 0.4 * Math.sin(t + phase);
-    return `${x} ${(y0 + Math.sin(t * slow + phase) * 2.6 + Math.sin(t * fast + phase * 2) * 4 * swell + Math.sin(t * 19 + phase) * 1.1).toFixed(1)}`;
+    return `${x} ${(y0 + Math.sin(t * slow + phase) * 3.2 + Math.sin(t * fast + phase * 2) * 5.4 * swell + Math.sin(t * 31 + phase) * 1.1).toFixed(1)}`;
   });
   return `M${samples.join('L')}`;
 });
@@ -42,92 +30,63 @@ const moods = [
   { name: 'low', lit: [1, 2, 12, 16, 10] },
 ];
 ---
-<svg class:list={['art', `art--${kind}`]} viewBox="0 0 320 180" role="img" aria-label={label}>
-  {kind === 'optimization' ? (
-    <>
-      {lattice.map(({ x, y, feasible }) => <circle class:list={['lattice', { feasible }]} cx={x} cy={y} r={feasible ? 1.9 : 1.3} />)}
-      <polygon class="region" points={points} />
-      <g class="objective">{[-60, -30, 0].map(offset => <path d={`M${252 + offset * 0.74 - 72} ${68 - offset * 0.67 - 80}l144 160`} />)}</g>
-      <path class="walk" d={walk} pathLength="100" />
-      {region.slice(0, 5).map(([x, y]) => <circle class="corner" cx={x} cy={y} r="3.2" />)}
-      <circle class="halo" cx="252" cy="68" r="9" />
-      <circle class="optimum" cx="252" cy="68" r="5.5" />
-    </>
-  ) : (
-    <>
+{kind === 'optimization' ? <canvas class="art" data-polytope role="img" aria-label={label}></canvas> : (
+  <svg class="art" viewBox="0 0 320 180" role="img" aria-label={label}>
       <path class="mesh" d={`M${headX - 8} ${headY - headR + 1}L${headX} ${headY - headR - 9}L${headX + 8} ${headY - headR + 1}`} />
       <path class="mesh" d={`M${headX - headR} ${headY - 10}q-7 1 -6 10t6 10M${headX + headR} ${headY - 10}q7 1 6 10t-6 10`} />
       <circle class="head" cx={headX} cy={headY} r={headR} />
-      {sites.map(({ x, y }) => <circle class="site" cx={x} cy={y} r="3" />)}
+      {sites.map(({ x, y }) => <circle class="site" cx={x} cy={y} r="3.6" />)}
       {moods.map(({ name, lit }) => (
         <g class={`mood ${name}`}>
           {lit.map(index => (
             <>
-              <circle class="site-glow" cx={sites[index].x} cy={sites[index].y} r="7.5" />
-              <circle class="site-lit" cx={sites[index].x} cy={sites[index].y} r="3.4" />
+              <circle class="site-glow" cx={sites[index].x} cy={sites[index].y} r="9" />
+              <circle class="site-lit" cx={sites[index].x} cy={sites[index].y} r="4" />
             </>
           ))}
         </g>
       ))}
-      <svg class="traces" x="128" y="0" width={PERIOD} height="180" viewBox={`0 0 ${PERIOD} 180`}>
+      <svg class="traces" x="166" y="0" width={PERIOD} height="180" viewBox={`0 0 ${PERIOD} 180`}>
         <g>{traces.map(d => <path d={d} />)}</g>
       </svg>
-      <circle class="plane" cx="264" cy="92" r="44" />
-      <circle class="plane faint" cx="264" cy="92" r="22" />
-      <path class="axis" d="M216 92H312M264 44V140" />
-      <path class="axis" d="M308 89L312 92L308 95M261 48L264 44L267 48" />
-      <g class="reading"><circle class="halo" cx="264" cy="92" r="9" /><circle class="optimum" cx="264" cy="92" r="5" /></g>
-    </>
-  )}
-</svg>
+  </svg>
+)}
+
+<script>
+  import { startPolytope } from './polytope';
+
+  let stops: (() => void)[] = [];
+  const stopAll = () => { stops.forEach(stop => stop()); stops = []; };
+  document.addEventListener('astro:before-swap', stopAll);
+  document.addEventListener('astro:page-load', () => {
+    stopAll();
+    stops = [...document.querySelectorAll<HTMLCanvasElement>('canvas[data-polytope]')].map(startPolytope);
+  });
+</script>
 
 <style>
-  .art { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--site-surface-soft); }
+  .art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 4px; background: var(--site-surface-soft); }
   .art :is(path, polygon, circle) { vector-effect: non-scaling-stroke; }
   .art path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
-  .lattice { fill: var(--site-muted); opacity: 0.3; }
-  .lattice.feasible { fill: var(--site-accent); opacity: 0.75; }
-  .region { fill: rgba(var(--site-accent-rgb), 0.12); stroke: var(--site-accent); stroke-width: 1.4; }
-  .objective path { stroke: var(--site-muted); stroke-width: 1; stroke-dasharray: 4 5; opacity: 0.5; }
-  .objective { animation: sweep 8s ease-in-out infinite; }
-  .walk { stroke: var(--site-caret); stroke-width: 3; stroke-dasharray: 100; animation: walk 8s ease-in-out infinite; }
-  .corner { fill: var(--site-bg); stroke: var(--site-accent); stroke-width: 1.4; }
-  .optimum { fill: var(--site-caret); }
-  .halo { fill: var(--site-caret); opacity: 0.28; transform-box: fill-box; transform-origin: center; }
-  .art--optimization .halo { animation: arrive 8s ease-out infinite; }
-
   .mesh { stroke: var(--site-subtle); stroke-width: 1.4; opacity: 0.75; }
   .head { fill: rgba(var(--site-accent-rgb), 0.08); stroke: var(--site-subtle); stroke-width: 1.6; }
-  .faint { opacity: 0.3; }
   .site { fill: var(--site-bg); stroke: var(--site-accent); stroke-width: 1.2; }
   .site-lit { fill: var(--site-caret); }
   .site-glow { fill: var(--site-caret); opacity: 0.25; }
   .traces path { stroke: var(--site-accent); stroke-width: 1.4; }
   .traces path:nth-child(even) { stroke: var(--site-subtle); }
-  .traces g { animation: scroll 5s linear infinite; }
-  .plane { fill: rgba(var(--site-accent-rgb), 0.08); stroke: var(--site-accent); stroke-width: 1.2; }
-  .axis { stroke: var(--site-muted); stroke-width: 1; opacity: 0.8; }
+  .traces g { animation: scroll 8s linear infinite; }
   .mood { opacity: 0; animation: mood 12s ease-in-out infinite; }
   .calm { animation-delay: -8s; }
   .low { animation-delay: -4s; }
-  .reading { animation: reading 12s ease-in-out infinite; }
 
-  @keyframes scroll { to { transform: translateX(-80px); } }
-  @keyframes walk { 0%, 6% { stroke-dashoffset: 100; } 55%, 92% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-  @keyframes sweep { 0%, 6% { transform: translate(-110px, 99px); opacity: 0; } 16% { opacity: 1; } 55%, 92% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
-  @keyframes arrive { 0%, 53% { transform: scale(0.5); opacity: 0; } 62% { transform: scale(1.7); opacity: 0.35; } 74%, 100% { transform: scale(1); opacity: 0.28; } }
+  @keyframes scroll { to { transform: translateX(-132px); } }
   /* Each mood holds for a third of the loop and dissolves into the next. */
   @keyframes mood { 0%, 29% { opacity: 1; } 34%, 95% { opacity: 0; } 100% { opacity: 1; } }
-  @keyframes reading {
-    0%, 28%, 100% { transform: translate(25px, -20px); }
-    35%, 61% { transform: translate(20px, 21px); }
-    68%, 94% { transform: translate(-25px, 15px); }
-  }
 
   @media (prefers-reduced-motion: reduce) {
-    .objective, .walk, .art--optimization .halo, .mood, .reading, .traces g { animation: none; }
+    .mood, .traces g { animation: none; }
     .joy { opacity: 1; }
-    .reading { transform: translate(25px, -20px); }
   }
 </style>
