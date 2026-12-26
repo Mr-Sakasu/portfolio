@@ -49,6 +49,16 @@ export interface SceneLandmark {
     show?: boolean;
 }
 
+export interface SceneSprite {
+    /** More than one image is a flapping cycle, run there and back. */
+    src: string[];
+    /** Centre and foot of the sprite, as fractions of the canvas. */
+    x: number;
+    base: number;
+    /** Glides on a slow loop of this size, in fractions of the canvas. */
+    glide?: { x: number; y: number };
+}
+
 export interface ScenePixels {
     /** Sky bands, top to bottom. Rendered with ordered dithering between bands. */
     sky: string[];
@@ -61,7 +71,9 @@ export interface ScenePixels {
     /** Named buildings drawn on top of the generic skyline. */
     landmarks?: SceneLandmark[];
     water?: { y: number; colors: string[]; shimmer: string; reflect: number };
-    weather?: 'fireflies' | 'petals' | 'leaves' | 'snow';
+    weather?: 'fireflies' | 'petals' | 'leaves' | 'snow' | 'plum';
+    /** Pixel art laid over the finished scene at its own size. */
+    sprites?: SceneSprite[];
     /** Deterministic terrain seed. */
     seed: number;
 }
@@ -363,6 +375,35 @@ export const winterFuji: ScenePixels = {
         { kind: 'snowman', x: 0.22, base: 0.95, h: 0.29, body: '#d9e8f3', light: '#f7fbff', accent: '#c83c52' },
     ],
     weather: 'snow',
+    seed: 31,
+};
+
+const newYearArt = (name: string) => `/scenes/newyear/${name}.png`;
+
+/** 一富士二鷹三茄子: the first sunrise behind Fuji, a hawk, and aubergines. */
+export const newYearFuji: ScenePixels = {
+    sky: ['#2b2a5c', '#6a4078', '#bb5a74', '#f0946a', '#ffd596'],
+    haze: { color: '#ffd9a0', y: 0.62, strength: 0.6 },
+    celestial: { kind: 'sun', x: 0.5, y: 0.25, r: 30, color: '#f2503c', glow: '#ffb865' },
+    clouds: { count: 6, color: '#ffd3b0', shade: '#c87484', y: 0.3, spread: 0.2 },
+    layers: [
+        { kind: 'hills', y: 0.69, amp: 0.07, color: '#b98a9c', haze: 0.5 },
+        { kind: 'trees', y: 0.76, amp: 0.07, color: '#6f5f80', accent: '#d8a9ac', haze: 0.2 },
+        { kind: 'hills', y: 0.86, amp: 0.07, color: '#d9b6bd' },
+        { kind: 'hills', y: 1.06, amp: 0.15, color: '#f3dcd6' },
+    ],
+    landmarks: [
+        {
+            kind: 'fuji', x: 0.5, base: 0.72, h: 0.46, w: 2,
+            body: '#5c5a90', light: '#fffaf4', accent: '#f8e2e0', snowCover: 0.58, behind: true,
+        },
+    ],
+    sprites: [
+        { src: [newYearArt('pine')], x: 0.09, base: 1.02 },
+        { src: ['hawk-0', 'hawk-1', 'hawk-2'].map(newYearArt), x: 0.27, base: 0.29, glide: { x: 0.035, y: 0.04 } },
+        { src: [newYearArt('nasu')], x: 0.8, base: 0.95 },
+    ],
+    weather: 'plum',
     seed: 31,
 };
 

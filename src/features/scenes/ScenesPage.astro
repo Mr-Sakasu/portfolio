@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import { getUi, type Locale } from '../../i18n';
-import { scenePixels, sceneOrder, sceneNames, winterFuji } from '../../data/scenes';
+import { scenePixels, sceneOrder, sceneNames, winterFuji, newYearFuji } from '../../data/scenes';
 import { siteAppearance } from '../../config/appearance';
 
 interface Props {
@@ -12,7 +12,8 @@ const { lang } = Astro.props;
 const activeLang = lang;
 const t = getUi(lang);
 const names = sceneNames[activeLang] ?? sceneNames.en;
-const activeScenes = siteAppearance.palette === 'winter' ? { ...scenePixels, fuji: winterFuji } : scenePixels;
+const seasonalFuji = ({ winter: winterFuji, newyear: newYearFuji } as Record<string, typeof winterFuji>)[siteAppearance.palette];
+const activeScenes = seasonalFuji ? { ...scenePixels, fuji: seasonalFuji } : scenePixels;
 ---
 
 <Layout title={`${t['scenes.page.title']} | Sakasu Portfolio`} lang={lang} description={t['scenes.page.subtitle']}>
@@ -2524,7 +2525,8 @@ const activeScenes = siteAppearance.palette === 'winter' ? { ...scenePixels, fuj
 
       const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
       const snowing = spec.weather === 'snow';
-      const falling = snowing || spec.weather === 'petals' || spec.weather === 'leaves';
+      const plum = spec.weather === 'plum';
+      const falling = snowing || plum || spec.weather === 'petals' || spec.weather === 'leaves';
       let width = 0;
       let rows = ROWS;
       let image = null;
@@ -2540,6 +2542,17 @@ const activeScenes = siteAppearance.palette === 'winter' ? { ...scenePixels, fuj
       let needsBuild = true;
       let raf = 0;
       let lastDraw = 0;
+
+      const sprites = (spec.sprites ?? []).map((s) => ({
+        ...s,
+        images: s.src.map((src) => {
+          const img = new Image();
+          // A still scene is painted once, so paint again as each one arrives.
+          img.onload = () => { if (image && visible) paint(performance.now() / 1000); };
+          img.src = src;
+          return img;
+        }),
+      }));
 
       /** Packed pixels onto an offscreen canvas, keeping transparency. */
       const sprite = (px, w, h) => {
@@ -2592,7 +2605,7 @@ const activeScenes = siteAppearance.palette === 'winter' ? { ...scenePixels, fuj
           const pr = rng(spec.seed * 3 + 1);
           // Counted off the area rather than fixed, so a wide frame is not left
           // half empty and a phone is not buried.
-          const areaPerParticle = snowing ? 660 : spec.weather === 'leaves' ? 600 : 250;
+          const areaPerParticle = snowing ? 660 : plum ? 1100 : spec.weather === 'leaves' ? 600 : 250;
           const count = falling ? Math.round((width * rows) / areaPerParticle) : 26;
           for (let i = 0; i < count; i += 1) {
             // How near the petal is falling. The close ones drop faster, keep
@@ -2618,7 +2631,6 @@ const activeScenes = siteAppearance.palette === 'winter' ? { ...scenePixels, fuj
       /** Sky, then the clouds at their drifted position, then the skyline. */
       const paint = (clock) => {
         ctx.putImageData(image, 0, 0);
-        if (!clouds.length) return;
         for (const c of clouds) {
           // Wrap a sprite's width past each edge, so one leaves as it enters.
           const span = width + c.w;
@@ -2626,6 +2638,21 @@ const activeScenes = siteAppearance.palette === 'winter' ? { ...scenePixels, fuj
           ctx.drawImage(c.cv, Math.round((((x % span) + span) % span) - c.w), c.y);
         }
         if (front) ctx.drawImage(front, 0, 0);
+        for (const s of sprites) {
+          const still = motion.matches;
+          // Flap for a couple of seconds, then hold the wings out and soar.
+          const beat = clock % 7;
+          const cycle = [...s.images, ...s.images.slice(1, -1).reverse()];
+          const img = cycle[!still && beat < 2.4 ? Math.floor(beat / 0.15) % cycle.length : 0];
+          if (!img.complete || !img.naturalWidth) continue;
+          const gx = still ? 0 : Math.sin(clock * 0.32) * (s.glide?.x ?? 0);
+          const gy = still ? 0 : Math.sin(clock * 0.51 + 1) * (s.glide?.y ?? 0);
+          ctx.drawImage(
+            img,
+            Math.round((s.x + gx) * width - img.naturalWidth / 2),
+            Math.round((s.base + gy) * rows - img.naturalHeight),
+          );
+        }
       };
 
       /** The Haihe show: what the projectors throw onto Jinwan Plaza and run
@@ -2864,7 +2891,9 @@ const activeScenes = siteAppearance.palette === 'winter' ? { ...scenePixels, fuj
               ctx.fillRect(Math.round(p.x), Math.round(p.y), size, p.depth > 0.94 ? 2 : 1);
               continue;
             }
-            ctx.fillStyle = spec.weather === 'leaves'
+            ctx.fillStyle = plum
+              ? (p.tone < 0.4 ? '#e0485a' : p.tone < 0.78 ? '#fff4ee' : '#ffd36b')
+              : spec.weather === 'leaves'
               ? (p.tone < 0.35 ? '#e1ad52' : p.tone < 0.7 ? '#c66a37' : '#a9472e')
               : p.depth < 0.3
                 ? p.tone < 0.5
