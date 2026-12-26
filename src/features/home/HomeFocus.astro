@@ -7,15 +7,16 @@ import NewYearBackdrop from '../../components/chrome/NewYearBackdrop.astro';
 import Timeline from '../../components/shared/Timeline.astro';
 import { siteAppearance } from '../../config/appearance';
 import { focusCopy } from '../../data/focus';
-import { projectClipEmbedSrc, projectClipWatchUrl, projectData } from '../../data/projects';
+import { projectClipEmbedSrc, projectClipWatchUrl, projectData, projectSlugs } from '../../data/projects';
 import { skillStack } from '../../data/skills';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = getUi(lang);
 const copy = focusCopy[lang];
-// The data is kept in order of importance: three to look at, the rest to scan.
-const featured = projectData[lang].slice(0, 3);
-const others = projectData[lang].slice(3);
+// Three projects to look at, the rest to scan.
+const featuredSlugs: (typeof projectSlugs)[number][] = ['nhk-student-robocon', 'competitive-programming', 'web-development-portfolio'];
+const featured = featuredSlugs.map(slug => projectData[lang][projectSlugs.indexOf(slug)]);
+const others = projectData[lang].filter(project => !featured.includes(project));
 const levels = ([3, 2, 1] as const).map(level => ({ level, skills: skillStack.filter(skill => skill.level === level) }));
 const interests = [
   { href: 'scenes', title: t['nav.scenes'], note: copy.sceneNote },
