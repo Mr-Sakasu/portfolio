@@ -14,6 +14,8 @@ const events = timelineData[lang] ?? timelineData.en;
 const t = getUi(lang as Locale);
 const older = recent === undefined ? [] : events.slice(recent);
 const groups = older.length ? [events.slice(0, recent), older] : [events];
+const monthFormat = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', timeZone: 'UTC' });
+const formatMonth = (month: string) => monthFormat.format(new Date(`${month}-01T00:00:00Z`));
 
 const nodeColors = {
     blue: '#93c5fd',
@@ -53,10 +55,18 @@ const nodeColors = {
                                 </h3>
                                 {isCurrent ? (
                                     <time class="timeline-date" data-current-month aria-label="Current month"></time>
+                                ) : event.period ? (
+                                    <span class="timeline-date timeline-period">
+                                        <time datetime={event.date}>{formatMonth(event.date)}</time>{' – '}
+                                        <time datetime={event.period.end}>{formatMonth(event.period.end)}</time>{' '}
+                                        <span>{event.period.status}</span>
+                                    </span>
                                 ) : (
                                     <time class="timeline-date" datetime={event.date}>{event.date}</time>
                                 )}
                             </header>
+
+                            {event.role && <p class="timeline-role">{event.role}</p>}
 
                             <p class="timeline-description">
                                 {event.descHref ? (
@@ -261,6 +271,16 @@ const nodeColors = {
     }
 
     .timeline-item--current .timeline-date { color: var(--site-accent); }
+
+    .timeline-period { white-space: normal; }
+    .timeline-period > * { white-space: nowrap; }
+
+    .timeline-role {
+        margin-block-start: 0.2rem;
+        color: var(--site-text);
+        font-size: 0.9rem;
+        line-height: 1.45;
+    }
 
     .timeline-logo {
         inline-size: 1.55rem;
