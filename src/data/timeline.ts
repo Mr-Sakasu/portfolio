@@ -71,6 +71,15 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             tags: ['Cognitive Engineering', 'Neurotech'],
         },
         {
+            date: '2026-12-23',
+            title: 'Passed HSK Level 6',
+            desc: 'Chinese Proficiency Test',
+            descHref: links.hsk.intl,
+            color: 'red',
+            icon: '🇨🇳',
+            tags: ['Chinese'],
+        },
+        {
             date: '2026-11',
             title: 'AtCoder Algorithm (Cyan)',
             desc: 'Reached cyan in algorithm contests.',
@@ -202,6 +211,15 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             tags: ['认知工程', '脑科学技术'],
         },
         {
+            date: '2026-12-23',
+            title: '通过 HSK 六级考试',
+            desc: '汉语水平考试',
+            descHref: links.hsk.intl,
+            color: 'red',
+            icon: '🇨🇳',
+            tags: ['中文'],
+        },
+        {
             date: '2026-11',
             title: 'AtCoder 算法竞赛 (青名)',
             desc: '算法竞赛达到青名。',
@@ -331,6 +349,15 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             color: 'green',
             icon: '💼',
             tags: ['認知工学', '脳科学技術'],
+        },
+        {
+            date: '2026-12-23',
+            title: 'HSK 6級 合格',
+            desc: '中国語能力試験',
+            descHref: links.hsk.ja,
+            color: 'red',
+            icon: '🇨🇳',
+            tags: ['中国語'],
         },
         {
             date: '2026-11',
