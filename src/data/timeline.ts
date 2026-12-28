@@ -71,7 +71,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             tags: ['Cognitive Engineering', 'Neurotech'],
         },
         {
-            date: '2026-12-23',
+            date: '2026-12-13',
             title: 'Passed HSK Level 6',
             desc: 'Chinese Proficiency Test',
             descHref: links.hsk.intl,
@@ -211,7 +211,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             tags: ['认知工程', '脑科学技术'],
         },
         {
-            date: '2026-12-23',
+            date: '2026-12-13',
             title: '通过 HSK 六级考试',
             desc: '汉语水平考试',
             descHref: links.hsk.intl,
@@ -351,7 +351,7 @@ export const timelineData: Record<string, TimelineEvent[]> = {
             tags: ['認知工学', '脳科学技術'],
         },
         {
-            date: '2026-12-23',
+            date: '2026-12-13',
             title: 'HSK 6級 合格',
             desc: '中国語能力試験',
             descHref: links.hsk.ja,
