@@ -1,5 +1,6 @@
 ---
 import { getUi, type Locale } from '../../i18n';
+import { recapData } from '../../data/recap';
 import { CURRENT_MONTH_TOKEN, timelineData } from '../../data/timeline';
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 const { lang, variant = 'default', recent } = Astro.props;
 const events = timelineData[lang] ?? timelineData.en;
 const t = getUi(lang as Locale);
+const latestRecap = recapData[lang as Locale][0].year;
 const older = recent === undefined ? [] : events.slice(recent);
 const groups = older.length ? [events.slice(0, recent), older] : [events];
 const monthFormat = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', timeZone: 'UTC' });
@@ -101,6 +103,7 @@ const nodeColors = {
         </details>
     );
 })}
+<a class="timeline-recap" href={`/${lang}/recap/#${latestRecap}`}>{t['recap.link'].replace('{year}', String(latestRecap))} <span aria-hidden="true">→</span></a>
 </div>
 
 <script>
@@ -196,6 +199,9 @@ const nodeColors = {
     .timeline-older[open] > summary::after { content: '−'; }
     .timeline-older:not([open]) .timeline-older-label--hide,
     .timeline-older[open] .timeline-older-label--show { display: none; }
+
+    .timeline-recap { display: inline-block; margin-block-start: 1.25rem; color: var(--site-accent); }
+    .timeline-recap:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 0.2em; }
 
     .timeline-branch {
         position: absolute;

@@ -8,6 +8,7 @@ import { projectSlugs } from '../data/projects';
    out on purpose — it builds, but it is unlisted everywhere else too. */
 const paths = [
     '/',
+    '/recap/',
     '/scenes/',
     '/playlist/',
     '/playground/',
