@@ -8,11 +8,13 @@ import Timeline from '../../components/shared/Timeline.astro';
 import { siteAppearance } from '../../config/appearance';
 import { focusCopy } from '../../data/focus';
 import { projectClipEmbedSrc, projectClipWatchUrl, projectData, projectSlugs } from '../../data/projects';
+import { recapData } from '../../data/recap';
 import { skillStack } from '../../data/skills';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = getUi(lang);
 const copy = focusCopy[lang];
+const latestRecap = recapData[lang][0].year;
 // Three projects to look at, the rest to scan.
 const featuredSlugs: (typeof projectSlugs)[number][] = ['nhk-student-robocon', 'competitive-programming', 'web-development-portfolio'];
 const featured = featuredSlugs.map(slug => projectData[lang][projectSlugs.indexOf(slug)]);
@@ -33,6 +35,9 @@ const interests = [
     <p class="hero-lead">{t['hero.subtitle']}</p>
     <div class="hero-actions">
       <a class="button" href="#work">{copy.viewWork}</a>
+      <a class="button button--recap" href={`#recap-${latestRecap}`} data-story-open={latestRecap}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>{t['recap.link'].replace('{year}', String(latestRecap))}
+      </a>
       <a class="text-link" href="https://github.com/Mr-Sakasu/" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
     </div>
     <ul class="schools">
@@ -169,6 +174,9 @@ const interests = [
   .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin-top: 32px; }
   .button { padding: 12px 24px; border-radius: 4px; background: var(--site-accent-deep); color: #fff; font-weight: 600; line-height: 1.5; }
   .focus .button:hover { color: #fff; filter: brightness(1.12); }
+  .button--recap { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px 10px 16px; border: 2px solid var(--site-accent); background: var(--site-bg); color: var(--site-accent); }
+  .button--recap svg { width: 22px; height: 22px; fill: currentColor; }
+  .focus .button--recap:hover { background: var(--site-accent); color: var(--site-bg); filter: none; }
   .text-link { color: var(--site-accent); }
   .text-link:hover { text-decoration: underline; text-underline-offset: 4px; }
   .schools { position: absolute; right: 0; bottom: 64px; display: flex; gap: 12px; }

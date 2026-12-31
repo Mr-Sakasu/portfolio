@@ -5,6 +5,7 @@ import { getUi, type Locale } from '../../i18n';
 import HomeBento from './HomeBento.astro';
 import HomeFocus from './HomeFocus.astro';
 import HomeJournal from './HomeJournal.astro';
+import RecapStory from '../recap/RecapStory.astro';
 interface Props { lang: Locale }
 const { lang } = Astro.props;
 const t = getUi(lang);
@@ -13,4 +14,5 @@ const Home = layouts[siteAppearance.homeLayout];
 ---
 <Layout title="Sakasu Portfolio" lang={lang} description={t['hero.subtitle']} wide>
   <Home lang={lang} />
+  <RecapStory lang={lang} />
 </Layout>

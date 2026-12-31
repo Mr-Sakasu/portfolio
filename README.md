@@ -34,7 +34,7 @@ export const siteAppearance: SiteAppearance = {
 
 - **多言語ページ**: English, Chinese, Japanese の 3 言語に対応
 - **Timeline**: 研究、資格、コンテスト、ロボコンなどの活動履歴を、使用技術のタグ付きで表示
-- **Yearly Recap**: 1年ごとの振り返り（`/recap/`）。`/recap/#2026` のように年を付けると全画面アニメーションを再生。文章・配色・絵の割り当ては `src/data/recap.ts`、各年の項目は `src/data/timeline.ts` から取得。タイムラインにない卒業・入学と、上位%・合格率（出典つき）も `src/data/recap.ts` に記載
+- **Yearly Recap**: 1年ごとの振り返りを、トップページの上に全画面アニメーションで再生。トップの再生ボタンか Timeline 上のバナー、または`/ja/#recap-2026` のような URL で直接開く。見出し・配色・絵の割り当てと、タイムラインにない項目（卒業・入学・論文テーマ）、上位%（出典つき）は `src/data/recap.ts`、各年の項目は `src/data/timeline.ts` から取得
 - **Skill Stack**: 使用技術と関連ツールを、ドラッグで回せる 3D リングに並べて表示（JS なしでは通常のグリッド）
 - **Star Watch**: 東京の夜空を Canvas で描画し、天体位置や観測条件を確認
 - **Playlist**: ローカルスクリプトで生成した静的 JSON から YouTube Music プレイリストを表示

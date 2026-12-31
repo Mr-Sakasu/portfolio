@@ -1,5 +1,5 @@
 ---
-import Layout from '../../layouts/Layout.astro';
+/** The yearly recap, played over the home page. `#recap-<year>` opens one straight away. */
 import { recapArt, recapCeremonies, recapColors, recapData, recapNotes, recapStats } from '../../data/recap';
 import { timelineData } from '../../data/timeline';
 import { getUi, type Locale } from '../../i18n';
@@ -21,9 +21,9 @@ const years = recapData[lang].map((recap) => ({
   ...(recapColors[recap.year] ?? { bg: '#26315c', fg: '#fbf4e6' }),
   events: [
     ...timelineData[lang]
-      .map(({ date, title, desc, descHref, icon }, i) => ({ date, label: undefined, title, desc: recapNotes[timelineData.en[i].title]?.[lang] ?? desc, descHref, stat: recapStats[timelineData.en[i].title], art: recapArt[timelineData.en[i].title] ?? { name: 'icon' as const, icon } }))
+      .map(({ date, title, desc, icon }, i) => ({ date, label: undefined, title, desc: recapNotes[timelineData.en[i].title]?.[lang] ?? desc, stat: recapStats[timelineData.en[i].title], art: recapArt[timelineData.en[i].title] ?? { name: 'icon' as const, icon } }))
       .reverse(),
-    ...recapCeremonies.map(({ date, label, art, text }) => ({ date, label: label?.[lang], art, descHref: undefined, stat: undefined, ...text[lang] })),
+    ...recapCeremonies.map(({ date, label, art, text }) => ({ date, label: label?.[lang], art, stat: undefined, ...text[lang] })),
   ]
     .filter((event) => event.date.startsWith(`${recap.year}-`))
     .sort((a, b) => a.date.slice(0, 7).localeCompare(b.date.slice(0, 7))),
@@ -34,150 +34,30 @@ const story: StoryYear[] = years.map(({ year, headline, bg, fg, events }) => ({
 }));
 ---
 
-<Layout title={`${t['recap.title']} | Sakasu Portfolio`} lang={lang} description={t['recap.subtitle']} wide>
-  <div class="recap">
-    <header>
-      <h1 class="page-title">{t['recap.title']}</h1>
-      <span class="section-rule" aria-hidden="true"></span>
-      <p class="recap-lead">{t['recap.subtitle']}</p>
-    </header>
-
-    {years.map(({ year, headline, summary, events, bg, fg }) => (
-      <section class="year" id={`y${year}`} aria-labelledby={`recap-${year}`}>
-        <h2 id={`recap-${year}`}>
-          <button type="button" class="cover" data-story-open={year} aria-label={t['recap.play'].replace('{year}', String(year))} style={{ '--cover-bg': bg, '--cover-fg': fg }}>
-            <span>{year}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
-          </button>
-        </h2>
-        <div>
-          <h3>{headline}</h3>
-          <p class="year-summary">{summary}</p>
-          <ul>
-            {events.map((event) => (
-              <li>
-                {event.label ? <span class="now">{event.label}</span> : <time datetime={event.date}>{formatMonth(event.date)}</time>}
-                {event.descHref
-                  ? <a href={event.descHref} target="_blank" rel="noopener">{event.title}</a>
-                  : <span>{event.title}</span>}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    ))}
-
-    <a class="recap-back" href={`/${lang}/#timeline`}>{t['recap.back']}</a>
-  </div>
-
-  <link href={`https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&text=${encodeURIComponent('〇一二三四五六七八九')}&display=swap`} rel="stylesheet" />
-  <dialog class="story" data-story tabindex="-1" data-pause={t['recap.pause']} data-resume={t['recap.resume']} data-replay={t['recap.replay']}>
-    <canvas aria-hidden="true"></canvas>
-    <div class="story-panels" data-story-panels aria-live="polite"></div>
-    <div class="story-top">
-      <div class="story-bars" data-story-bars aria-hidden="true"></div>
-      <div class="story-controls">
-        <button type="button" data-story-prev aria-label={t['recap.prev']}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-        <button type="button" data-story-pause aria-label={t['recap.pause']}>
-          <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
-          <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l9 6-9 6z" /></svg>
-        </button>
-        <button type="button" data-story-next aria-label={t['recap.next']}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
-        <button type="button" data-story-close aria-label={t['recap.close']}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
-      </div>
+<link href={`https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600&text=${encodeURIComponent('〇一二三四五六七八九')}&display=swap`} rel="stylesheet" />
+<dialog class="story" data-story tabindex="-1" data-pause={t['recap.pause']} data-resume={t['recap.resume']} data-replay={t['recap.replay']}>
+  <canvas aria-hidden="true"></canvas>
+  <div class="story-panels" data-story-panels aria-live="polite"></div>
+  <div class="story-top">
+    <div class="story-bars" data-story-bars aria-hidden="true"></div>
+    <div class="story-controls">
+      <button type="button" data-story-prev aria-label={t['recap.prev']}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+      <button type="button" data-story-pause aria-label={t['recap.pause']}>
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l9 6-9 6z" /></svg>
+      </button>
+      <button type="button" data-story-next aria-label={t['recap.next']}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+      <button type="button" data-story-close aria-label={t['recap.close']}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
     </div>
-    <script type="application/json" data-story-data set:html={JSON.stringify(story).replaceAll('<', '\\u003c')} />
-  </dialog>
-</Layout>
+  </div>
+  <script type="application/json" data-story-data set:html={JSON.stringify(story).replaceAll('<', '\\u003c')} />
+</dialog>
 
 <script>
   import './recap-story';
 </script>
 
 <style>
-  .recap {
-    position: relative;
-    isolation: isolate;
-    max-width: 1024px;
-    margin: 1.5rem auto 5rem;
-    color: var(--site-text);
-    line-height: 1.75;
-  }
-
-  /* The page's own colour, so the backdrop stays quiet behind the text. */
-  .recap::before {
-    content: '';
-    position: absolute;
-    inset: -1rem;
-    z-index: -1;
-    background: color-mix(in srgb, var(--site-bg) 88%, transparent);
-    pointer-events: none;
-  }
-
-  .recap-lead { margin-top: 0.9rem; color: var(--site-subtle); }
-
-  .year {
-    display: grid;
-    grid-template-columns: 176px minmax(0, 1fr);
-    gap: 32px;
-    margin-top: 56px;
-    padding-top: 40px;
-    border-top: 1px solid var(--site-card-border);
-    scroll-margin-top: 96px;
-  }
-
-  .cover {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    padding: 16px;
-    border-radius: 6px;
-    background: var(--cover-bg);
-    color: var(--cover-fg);
-    cursor: pointer;
-    transition: transform 200ms ease;
-  }
-  .cover:hover { transform: scale(1.03); }
-  .cover:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 4px; }
-  .cover span { position: absolute; top: 16px; left: 14px; font: 400 64px/1 Georgia, 'Times New Roman', serif; letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
-  .cover svg { width: 48px; height: 48px; margin-left: auto; padding: 11px 9px 11px 13px; border-radius: 50%; background: var(--cover-fg); fill: var(--cover-bg); }
-
-  .year h3 { font-size: 24px; font-weight: 600; line-height: 1.4; word-break: auto-phrase; }
-  .year-summary { max-width: 42em; margin-top: 12px; color: var(--site-subtle); }
-
-  .year ul { margin-top: 24px; }
-  .year li {
-    display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr);
-    align-items: baseline;
-    gap: 16px;
-    padding: 8px 0;
-  }
-  .year :is(time, .now) { font-size: 14px; color: var(--site-muted); }
-
-  .recap a { transition: color 160ms ease; }
-  .recap a:hover { color: var(--site-accent); text-decoration: underline; text-underline-offset: 4px; }
-  .recap a:focus-visible { outline: 2px solid var(--site-accent); outline-offset: 4px; }
-  .recap-back { display: inline-block; margin-top: 56px; color: var(--site-accent); }
-
-  @media (min-width: 768px) {
-    .recap::before {
-      inset: -1.5rem;
-      background: var(--site-bg);
-      mask-image: linear-gradient(to right, transparent, black 4rem, black calc(100% - 4rem), transparent);
-    }
-  }
-
-  @media (max-width: 767px) {
-    .year { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 40px; padding-top: 32px; }
-    .cover { aspect-ratio: 2 / 1; }
-    .year h3 { font-size: 20px; }
-    .year li { grid-template-columns: 3rem minmax(0, 1fr); gap: 12px; }
-  }
-
   /* The story: one year at a time, over the whole page. */
   .story {
     position: fixed;

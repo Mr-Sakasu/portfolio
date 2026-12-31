@@ -199,7 +199,7 @@ function initStory(dialog: HTMLDialogElement) {
     go(0);
     dialog.setAttribute('aria-label', String(year));
     if (!dialog.open) { dialog.showModal(); dialog.focus(); }
-    history.replaceState(history.state, '', `#${year}`);
+    history.replaceState(history.state, '', `#recap-${year}`);
     document.documentElement.style.overflow = 'hidden';
     cancelAnimationFrame(frame);
     last = performance.now();
@@ -216,7 +216,7 @@ function initStory(dialog: HTMLDialogElement) {
     history.replaceState(history.state, '', location.pathname + location.search);
   }, { signal });
   document.querySelectorAll<HTMLElement>('[data-story-open]').forEach((button) => {
-    button.addEventListener('click', () => open(Number(button.dataset.storyOpen)), { signal });
+    button.addEventListener('click', (event) => { event.preventDefault(); open(Number(button.dataset.storyOpen)); }, { signal });
   });
   pauseButton.addEventListener('click', () => setPaused(!paused), { signal });
   dialog.querySelector('[data-story-close]')!.addEventListener('click', () => dialog.close(), { signal });
@@ -241,7 +241,7 @@ function initStory(dialog: HTMLDialogElement) {
   }, { signal });
   window.addEventListener('pointercancel', () => { held = false; }, { signal });
 
-  const fromHash = () => { const year = Number(location.hash.slice(1)); if (year) open(year); };
+  const fromHash = () => { const year = location.hash.match(/^#recap-(\d+)$/)?.[1]; if (year) open(Number(year)); };
   window.addEventListener('hashchange', fromHash, { signal });
   fromHash();
 

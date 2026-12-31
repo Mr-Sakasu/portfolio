@@ -1,14 +1,12 @@
 import type { Locale } from '../i18n';
 
 /**
- * A written recap for each finished year. The entries listed under it come
- * from timeline.ts, so a year here needs only its headline and summary, plus
- * its colours and drawings for the full-page story below.
+ * The headline each finished year opens on. Its slides come from timeline.ts,
+ * plus the drawings, notes and extra slides below.
  */
 export interface YearRecap {
   year: number;
   headline: string;
-  summary: string;
 }
 
 /** Newest first. */
@@ -17,66 +15,54 @@ export const recapData: Record<Locale, YearRecap[]> = {
     {
       year: 2026,
       headline: 'Three internships, cyan twice, and HSK Level 6',
-      summary: 'I interned at LINEYahoo, GAME FREAK and NRI, working on map data, build optimization and a system for keeping up with technology news. On AtCoder I reached cyan in heuristic contests in June and in algorithm contests in November. In December I passed HSK Level 6, the level after the one I obtained in 2025. My thesis work is now on optimization in cooperative games and on recognizing emotion from EEG.',
     },
     {
       year: 2025,
       headline: 'One graduation and two new universities',
-      summary: 'In March I graduated from Tokyo University of Agriculture and Technology, and my undergraduate thesis, on finding optimal routes for the orienteering problem with dynamic discretization discovery, received the departmental outstanding thesis award. I enrolled at Institute of Science Tokyo in April, obtained HSK Level 5 in August, and entered Tsinghua University in September.',
     },
     {
       year: 2024,
       headline: 'Green on AtCoder',
-      summary: 'After ICPC at the end of 2023, I kept going with competitive programming and reached green in AtCoder algorithm contests in March.',
     },
     {
       year: 2023,
       headline: 'Robocon runner-up, ICPC, and two certifications',
-      summary: 'Our team finished second at NHK Student Robocon, where I worked on control programs, including the one for the ER injection mechanism. I then passed the CG Engineer (Expert) and Applied Information Technology Engineer exams, and ended the year at the ICPC Asia Yokohama Regional. My teammates carried me at both contests.',
     },
   ],
   zh: [
     {
       year: 2026,
       headline: '三段实习、两个青名，以及 HSK 六级',
-      summary: '先后在 LINEYahoo、GAME FREAK 和野村综合研究所（NRI）实习，内容分别是地图数据处理、构建效率优化和技术信息收集的自动化。AtCoder 方面，6 月启发式竞赛达到青名，11 月算法竞赛也达到青名。12 月通过了 HSK 六级，比 2025 年又进了一级。目前的论文课题是优化与合作博弈，以及基于脑电的情绪识别。',
     },
     {
       year: 2025,
       headline: '一次毕业，两所新大学',
-      summary: '3 月从东京农工大学毕业，以 Dynamic Discretization Discovery 求解定向越野问题（Orienteering Problem）最优路径的本科毕业论文获得系内优秀毕业论文奖。4 月进入东京科学大学，8 月取得 HSK 五级证书，9 月进入清华大学。',
     },
     {
       year: 2024,
       headline: 'AtCoder 绿名',
-      summary: '2023 年底参加 ICPC 之后继续打算法竞赛，3 月在 AtCoder 算法竞赛中达到绿名。',
     },
     {
       year: 2023,
       headline: '机器人大赛亚军、ICPC 和两项资格考试',
-      summary: '团队在 NHK 学生机器人大赛中获得亚军，我参与了 ER 发射机构等控制程序的设计。之后通过了 CG 工程师认证（专家级）和应用信息技术工程师考试，年末参加了 ICPC 亚洲横滨赛区。两场比赛都是被队友带飞的。',
     },
   ],
   ja: [
     {
       year: 2026,
       headline: '3社のインターン、2つの水色、HSK 6級',
-      summary: 'LINEヤフー、GAME FREAK、野村総合研究所（NRI）のインターンに参加し、地図情報の統計処理、ビルドの効率化、技術情報収集の自動化に取り組みました。AtCoderでは6月にHeuristic、11月にAlgorithmで水色に到達。12月には、前年の5級に続いてHSK 6級に合格しました。現在は、最適化と協力ゲーム、そして脳波からの感情認識をテーマに論文に取り組んでいます。',
     },
     {
       year: 2025,
       headline: '卒業、そして2つの大学へ',
-      summary: '3月に東京農工大学を卒業し、Dynamic Discretization Discoveryでオリエンテーリング問題の最適経路を求めた卒業論文で、学科内優秀卒業論文賞を受賞しました。4月に東京科学大学へ入学、8月にHSK 5級を取得し、9月には清華大学に入学しました。',
     },
     {
       year: 2024,
       headline: 'AtCoderで緑色に',
-      summary: '2023年末のICPCのあとも競技プログラミングを続け、3月にAtCoderのAlgorithmで緑色に到達しました。',
     },
     {
       year: 2023,
       headline: 'ロボコン準優勝、ICPC出場、2つの資格',
-      summary: 'NHK学生ロボコンでチームが準優勝し、自分はER射出機構などの制御プログラムを設計しました。その後、CGエンジニア検定エキスパートと応用情報技術者試験に合格し、年末にはICPC Asia Yokohama Regionalに出場。どちらの大会も、チームメイトにキャリーされました。',
     },
   ],
 };
